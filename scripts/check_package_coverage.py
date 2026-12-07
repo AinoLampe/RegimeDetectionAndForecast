@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 REQUIRED_PACKAGE_COVERAGE = 85.0
-TRACKED_PACKAGES = ("model", "engine", "estimation", "inference", "data", "evaluation")
+TRACKED_PACKAGES = ("providers", "emission")
 COVERAGE_JSON = Path("coverage.json")
 
 

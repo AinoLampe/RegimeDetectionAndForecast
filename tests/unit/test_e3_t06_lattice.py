@@ -9,23 +9,23 @@ from pathlib import Path
 import jax.numpy as jnp
 import numpy as np
 import pytest
-
-from regimekit.config.schema import EmissionCfg, LatticeCfg, ParamCfg
-from regimekit.config.yaml_io import load_config
-from regimekit.finance import FinanceConfig
-from regimekit.model.duration.geometric import GeometricDuration
-from regimekit.model.emission.gaussian import GaussianFamily
-from regimekit.model.lattice import (
+from hsmmkit.config.schema import EmissionCfg, LatticeCfg, ParamCfg
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.model.duration.geometric import GeometricDuration
+from hsmmkit.model.emission.gaussian import GaussianFamily
+from hsmmkit.model.lattice import (
     apply_ordering,
     build,
     has_identifiability_guard,
     post_sort_states,
     validate_lattice,
 )
-from regimekit.model.params import ParamManager
-from regimekit.model.spec import ModelSpec
-from regimekit.model.transition import JumpTransition, build_memory_layout
-from regimekit.utils.errors import ConfigError
+from hsmmkit.model.params import ParamManager
+from hsmmkit.model.spec import ModelSpec
+from hsmmkit.model.transition import JumpTransition, build_memory_layout
+from hsmmkit.utils.errors import ConfigError
+
+from regimekit import FinanceConfig
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
@@ -314,7 +314,7 @@ def test_e3_t06_post_sort_permutes_state_axis_blocks_including_nu_and_coefficien
 
 def test_e3_t06_pair_rates_match_state_space_rate_index_under_relabelling() -> None:
     """Per expanded state, the effective pair rate follows relabelling (checked via `StateSpace`)."""
-    from regimekit.statespace.builders import build_expanded
+    from hsmmkit.statespace.builders import build_expanded
 
     n_states = 3
     spec = _model_spec((), n_states=n_states, order=2, conditioning="pair")
@@ -342,7 +342,7 @@ def test_e3_t06_guard_ignores_free_nu_and_coefficients_when_location_scale_fixed
         else s
         for s in GaussianFamily(scale_by_dt=True, ito_correction=True).param_specs(3, 1, ())
     )
-    from regimekit.model.params.spec import ParamSpec
+    from hsmmkit.model.params.spec import ParamSpec
 
     extra = ParamSpec(name="emission.nu", shape=(3,), domain="nu_gt_2", mode="free", init=np.full(3, 8.0))
     assert has_identifiability_guard(_model_spec((*specs, extra)))

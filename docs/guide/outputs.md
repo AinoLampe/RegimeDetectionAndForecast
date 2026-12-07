@@ -21,7 +21,7 @@ Written by `regimekit forecast CONFIG --model DIR [--horizon H] [--n-sim N] [--s
 `covariate_forecaster`, `seed`, `quantile_levels`, `snapshot_ids`). With `--samples`,
 `forecast_samples.parquet` (`path`, `step`, `series`, `value`; all int64 except `value` float64) holds the
 per-step simulated log-returns; without it any older samples file is removed. `read_forecast(dir)`
-(`regimekit.persistence.results`) restores a `ForecastResult` bit for bit (`samples` is empty without the
+(`hsmmkit.persistence.results`) restores a `ForecastResult` bit for bit (`samples` is empty without the
 samples file).
 
 `--scenario PATH` is a CSV with one column per covariate (names as in `prepared.parquet`, `h` rows; a
@@ -61,7 +61,7 @@ criteria and regime shares of each fold's fit, and the strategy metrics of each 
 | `backtest.json` | `config`, `seed`, `snapshot_ids` (primary first, then the covariates), `n_free`, `versions`, `wall_s`; read by `compare --reuse` |
 | `report.md` | header, model, fit, diagnostics (with warnings), backtest summary, strategy, timings |
 
-`read_backtest(dir)` (`regimekit.persistence.results`) restores the `BacktestResult` and the metadata.
+`read_backtest(dir)` (`hsmmkit.persistence.results`) restores the `BacktestResult` and the metadata.
 `output.write` is not consulted: `backtest` always writes these files.
 
 ## `compare.parquet` and `compare.md`

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from regimekit.finance.emission.gbm import GBMFamily
+from regimekit.emission.gbm import GBMFamily
 
 pytestmark = pytest.mark.finance
 

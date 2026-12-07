@@ -11,16 +11,16 @@ import numpy as np
 import pandas as pd
 import pytest
 from click.testing import Result
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.data.contracts import BoundaryConstraints, CovariateSeries, ObservationSet, PreparedDataset
+from hsmmkit.data.prepare import Preparer, prep_stats_from_json
+from hsmmkit.persistence.results import read_prepared, write_prepared
 from ruamel.yaml import YAML
 from typer.testing import CliRunner
 
-from regimekit.config.yaml_io import load_config
-from regimekit.data.contracts import BoundaryConstraints, CovariateSeries, ObservationSet, PreparedDataset
-from regimekit.data.prepare import Preparer, prep_stats_from_json
-from regimekit.finance import FinanceConfig
-from regimekit.finance.cli import app
-from regimekit.finance.quality import build_quality_report
-from regimekit.persistence.results import read_prepared, write_prepared
+from regimekit import FinanceConfig
+from regimekit.cli import app
+from regimekit.quality import build_quality_report
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
@@ -394,7 +394,7 @@ def test_e2_t08_refetch_reports_adjustment_discontinuity(tmp_path: Path) -> None
 
 def test_e2_t08_quota_providers_keep_quota_in_cache_dir(tmp_path: Path) -> None:
     """stooq/tiingo are built with `quota_dir` = the cache directory (no network at construction)."""
-    from regimekit.finance.providers.source import make_provider as _make_provider
+    from regimekit.providers.source import make_provider as _make_provider
 
     data = load_config(_write_csv_project(tmp_path), FinanceConfig).data
     cache_dir = Path(data.cache.dir).expanduser()
@@ -426,19 +426,18 @@ def test_e2_t08_read_prepared_errors(tmp_path: Path) -> None:
     """Missing files, foreign parquet files and unknown format versions raise PersistenceError."""
     import pyarrow as pa
     import pyarrow.parquet as pq
-
-    from regimekit.utils.errors import PersistenceError
+    from hsmmkit.utils.errors import PersistenceError
 
     with pytest.raises(PersistenceError, match="cannot read"):
         read_prepared(tmp_path / "missing.parquet")
     pq.write_table(pa.table({"x": [1.0]}), tmp_path / "foreign.parquet")
-    with pytest.raises(PersistenceError, match="not a regimekit"):
+    with pytest.raises(PersistenceError, match="not a hsmmkit prepared dataset"):
         read_prepared(tmp_path / "foreign.parquet")
     path = write_prepared(_prepared(), tmp_path / "prepared.parquet")
     table = pq.read_table(path)
-    meta = json.loads(table.schema.metadata[b"regimekit"])
+    meta = json.loads(table.schema.metadata[b"hsmmkit"])
     meta["format"] = 99
-    pq.write_table(table.replace_schema_metadata({b"regimekit": json.dumps(meta).encode()}), path)
+    pq.write_table(table.replace_schema_metadata({b"hsmmkit": json.dumps(meta).encode()}), path)
     with pytest.raises(PersistenceError, match="format"):
         read_prepared(path)
 

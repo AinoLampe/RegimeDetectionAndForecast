@@ -12,11 +12,11 @@ from typing import Any, cast
 
 import numpy as np
 import pandas as pd
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.data.contracts import CovariateSeries, ObservationSet
 from ruamel.yaml import YAML
 
-from regimekit.config.yaml_io import load_config
-from regimekit.data.contracts import CovariateSeries, ObservationSet
-from regimekit.finance import FinanceConfig
+from regimekit import FinanceConfig
 
 ROOT = Path(__file__).resolve().parents[2]
 _YAML = YAML(typ="safe")

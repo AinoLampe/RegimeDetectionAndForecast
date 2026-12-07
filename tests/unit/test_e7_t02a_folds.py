@@ -7,12 +7,12 @@ from itertools import pairwise
 import numpy as np
 import pandas as pd
 import pytest
+from hsmmkit.config.schema import BacktestCfg
+from hsmmkit.evaluation.backtest import Fold, fold_table, schedule_folds
+from hsmmkit.utils.clock import CALENDAR_DAYS_PER_YEAR
+from hsmmkit.utils.errors import ConfigError, DataError
 
-from regimekit.config.schema import BacktestCfg
-from regimekit.evaluation.backtest import Fold, fold_table, schedule_folds
-from regimekit.finance.clocks import TRADING_DAYS_PER_YEAR
-from regimekit.utils.clock import CALENDAR_DAYS_PER_YEAR
-from regimekit.utils.errors import ConfigError, DataError
+from regimekit.clocks import TRADING_DAYS_PER_YEAR
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 

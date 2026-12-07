@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from hsmmkit.data.contracts import ObservationSet
+from hsmmkit.utils.errors import DataError
 
-from regimekit.data.contracts import ObservationSet
-from regimekit.finance.views import price_view
-from regimekit.utils.errors import DataError
+from regimekit.views import price_view
 
 pytestmark = pytest.mark.finance
 

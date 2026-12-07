@@ -9,11 +9,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
-from scipy import stats
-
-from regimekit.finance.clocks import TRADING_DAYS_PER_YEAR
-from regimekit.finance.config import FinanceDurationCfg as DurationCfg  # finance params allow the `days` key
-from regimekit.model.duration import (
+from hsmmkit.model.duration import (
     GammaDuration,
     GeometricDuration,
     LogNormalDuration,
@@ -22,9 +18,13 @@ from regimekit.model.duration import (
     WeibullDuration,
     hazard,
 )
-from regimekit.model.duration.explicit import check_d_max
-from regimekit.model.params import ParamManager
-from regimekit.utils.errors import ConfigError
+from hsmmkit.model.duration.explicit import check_d_max
+from hsmmkit.model.params import ParamManager
+from hsmmkit.utils.errors import ConfigError
+from scipy import stats
+
+from regimekit.clocks import TRADING_DAYS_PER_YEAR
+from regimekit.config import FinanceDurationCfg as DurationCfg  # finance params allow the `days` key
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 

@@ -1,38 +1,34 @@
-# Data
+# Data: providers, cache, quality
 
-::: regimekit.data.contracts
+The generic data contracts, sources and the preparer are documented in the
+[`hsmmkit` data API](https://pypi.org/project/hsmmkit/); this page covers what `regimekit` adds.
+
+::: regimekit.cache
     options:
       show_root_heading: true
       heading_level: 3
 
-::: regimekit.finance.cache
+::: regimekit.quality
     options:
       show_root_heading: true
       heading_level: 3
 
-::: regimekit.data.calendar
+::: regimekit.providers
     options:
       show_root_heading: true
       heading_level: 3
 
-::: regimekit.data.prepare
+::: regimekit.providers.source
     options:
       show_root_heading: true
       heading_level: 3
 
-::: regimekit.data.transforms
+::: regimekit.clocks
     options:
       show_root_heading: true
       heading_level: 3
 
-::: regimekit.data.quality
-
-::: regimekit.finance.quality
-    options:
-      show_root_heading: true
-      heading_level: 3
-
-::: regimekit.finance.providers
+::: regimekit.transforms
     options:
       show_root_heading: true
       heading_level: 3

@@ -8,13 +8,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from hsmmkit.config.schema import ProjectConfig, parse_project_config
+from hsmmkit.config.yaml_io import dump_resolved, export_json_schema, load_config
+from hsmmkit.model.params.manager import ParamManager
+from hsmmkit.utils.errors import ConfigError
 from ruamel.yaml import YAML
 
-from regimekit.config.schema import ProjectConfig, parse_project_config
-from regimekit.config.yaml_io import dump_resolved, export_json_schema, load_config
-from regimekit.finance import FinanceConfig
-from regimekit.model.params.manager import ParamManager
-from regimekit.utils.errors import ConfigError
+from regimekit import FinanceConfig
 from tests.helpers.finance_config import parse_v1
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
@@ -40,7 +40,7 @@ def test_e10_t02b_appendix_a_v1_migrates_and_equals_the_v2_fixture() -> None:
 
 def test_e10_t02b_migrated_config_builds_the_same_model_as_the_v2_fixture() -> None:
     """AC1: the migrated v1 config and the v2 fixture build identical ModelSpecs (param specs, layout)."""
-    from regimekit.model.build import BuildInputs, build_model_spec_from
+    from hsmmkit.model.build import BuildInputs, build_model_spec_from
 
     def build(path: Path) -> Any:  # noqa: ANN401
         cfg = load_config(path, FinanceConfig)
@@ -129,8 +129,8 @@ def test_e10_t02b_unknown_emission_family_lists_registered_names() -> None:
     with pytest.raises(ConfigError) as err:
         parse_project_config(raw, FinanceConfig)
     assert err.value.path == "model.emission.family"
-    assert "gbm (regimekit.finance)" in str(err.value)
-    assert "student_t (regimekit.core)" in str(err.value)
+    assert "gbm (regimekit)" in str(err.value)
+    assert "student_t (hsmmkit.core)" in str(err.value)
 
 
 @pytest.mark.parametrize(
@@ -201,7 +201,9 @@ def test_e10_t02b_json_schema_export_contains_registered_names_as_enums(tmp_path
     out = tmp_path / "schema.json"
     export_json_schema(out, FinanceConfig)
     defs = json.loads(out.read_text(encoding="utf-8"))["$defs"]
-    assert defs["FinanceEmissionCfg"]["properties"]["family"]["enum"] == ["gaussian", "gbm", "student_t"]
+    families = defs["FinanceEmissionCfg"]["properties"]["family"]["enum"]
+    assert families == sorted(families)
+    assert {"gaussian", "gbm", "student_t"} <= set(families)
     assert "nonparametric" in defs["FinanceDurationCfg"]["properties"]["family"]["enum"]
     assert defs["CovariateForecasterCfg"]["properties"]["type"]["enum"] == [
         "ar",

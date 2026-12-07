@@ -6,14 +6,13 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from regimekit.config.schema import parse_project_config
-from regimekit.data.calendar import build_grid
-from regimekit.data.contracts import ObservationSet
-from regimekit.plugins import REGISTRY
-from regimekit.testing.clock_contract import check_clock, fixture_times
-from regimekit.utils.clock import days_to_steps, future_grid, get_clock, parse_clock_options
-from regimekit.utils.errors import ConfigError
+from hsmmkit.config.schema import parse_project_config
+from hsmmkit.data.calendar import build_grid
+from hsmmkit.data.contracts import ObservationSet
+from hsmmkit.plugins import REGISTRY
+from hsmmkit.testing.clock_contract import check_clock, fixture_times
+from hsmmkit.utils.clock import days_to_steps, future_grid, get_clock, parse_clock_options
+from hsmmkit.utils.errors import ConfigError
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
@@ -28,9 +27,9 @@ def test_e10_t03_every_clock_passes_the_contract_suite(name: str) -> None:
 
 
 def test_e10_t03_registry_holds_the_three_clocks_with_provenance() -> None:
-    """The core registers `steps` and `calendar`; the finance package registers `trading`."""
+    """The library registers `steps` and `calendar`; the finance package registers `trading`."""
     prov = {e.name: e.provenance for e in REGISTRY.entries("clock")}
-    assert prov == {"calendar": "regimekit.core", "steps": "regimekit.core", "trading": "regimekit.finance"}
+    assert prov == {"calendar": "hsmmkit.core", "steps": "hsmmkit.core", "trading": "regimekit"}
 
 
 def test_e10_t03_steps_and_calendar_dt() -> None:
@@ -128,7 +127,7 @@ def _core_with_clock(clock: str) -> dict[str, object]:
 
 def test_e10_t03_clock_options_bars_per_day_zero_is_rejected_in_a_config() -> None:
     """AC4: `clock_options: {bars_per_day: 0}` -> ConfigError(path="data.clock_options.bars_per_day")."""
-    from regimekit.finance import FinanceConfig
+    from regimekit import FinanceConfig
     from tests.helpers.finance_config import load_finance
 
     raw = load_finance(ROOT / "tests" / "fixtures" / "configs" / "appendix_a.yaml").model_dump(mode="json")

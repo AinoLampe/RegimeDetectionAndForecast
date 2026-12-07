@@ -5,16 +5,16 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+import hsmmkit.cli.app as core_app_module
 import pytest
+from hsmmkit.cli.app import exit_code_of
+from hsmmkit.project import Project
 
 import regimekit
-from regimekit.cli import app as core_app_module
-from regimekit.cli.app import exit_code_of
-from regimekit.finance.cli import app as finance_app
-from regimekit.finance.config import FinanceConfig
-from regimekit.finance.errors import ProviderError
-from regimekit.finance.project import FinanceProject
-from regimekit.project import Project
+from regimekit.cli import app as finance_app
+from regimekit.config import FinanceConfig
+from regimekit.errors import ProviderError
+from regimekit.project import FinanceProject
 
 pytestmark = pytest.mark.finance
 
@@ -49,15 +49,15 @@ def test_e10_t07b_regimekit_project_is_the_finance_facade() -> None:
 
 
 def test_e10_t07b_console_scripts() -> None:
-    """`regimekit` points at the finance app, `regimekit-core` at the core app."""
+    """`regimekit` points at the finance app; the core application is the `hsmmkit` script."""
     scripts = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
-    assert scripts["regimekit"] == "regimekit.finance.cli:main"
-    assert scripts["regimekit-core"] == "regimekit.cli.app:main"
+    assert scripts["regimekit"] == "regimekit.cli:main"
+    assert "regimekit-core" not in scripts  # the core application is the `hsmmkit` console script
 
 
 def test_e10_t07b_the_recovery_grid_uses_the_trading_clock_when_finance_is_imported() -> None:
     """`recovery_clock()` picks the year clock with the fewest days per year: `trading` with finance."""
-    from regimekit.estimation.recovery import nominal_dt, recovery_clock
+    from hsmmkit.estimation.recovery import nominal_dt, recovery_clock
 
     assert recovery_clock() == "trading"
     assert nominal_dt() == 1 / 252
@@ -65,7 +65,7 @@ def test_e10_t07b_the_recovery_grid_uses_the_trading_clock_when_finance_is_impor
 
 def test_e10_t07b_offline_loading_is_blocked_only_for_network_sources() -> None:
     """`needs_network` is False in the core, and True for the finance `provider` source."""
-    from regimekit.config.yaml_io import load_config
+    from hsmmkit.config.yaml_io import load_config
 
     cfg = load_config(ROOT / "tests/fixtures/configs/v2/appendix_a_v2.yaml", FinanceConfig)
     assert FinanceProject(cfg).needs_network() is True

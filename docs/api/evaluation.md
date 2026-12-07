@@ -1,31 +1,18 @@
-# Evaluation
+# Evaluation: strategies and finance metrics
 
-::: regimekit.evaluation.backtest
+The walk-forward backtest, the generic metrics and `compare` belong to `hsmmkit`.
+
+::: regimekit.strategies
     options:
       show_root_heading: true
       heading_level: 3
 
-::: regimekit.finance.strategies
+::: regimekit.metrics
     options:
       show_root_heading: true
       heading_level: 3
 
-::: regimekit.evaluation.compare
-    options:
-      show_root_heading: true
-      heading_level: 3
-
-::: regimekit.evaluation.report
-    options:
-      show_root_heading: true
-      heading_level: 3
-
-::: regimekit.evaluation.results
-    options:
-      show_root_heading: true
-      heading_level: 3
-
-::: regimekit.evaluation.metrics
+::: regimekit.report
     options:
       show_root_heading: true
       heading_level: 3

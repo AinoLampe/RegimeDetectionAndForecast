@@ -8,13 +8,13 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.engine.explicit_duration import ExplicitDurationEngine
+from hsmmkit.inference.covariate_forecasters import ColumnMap, FreezeForecaster, make_forecaster
+from hsmmkit.inference.forecast import forecast_paths
+from hsmmkit.utils.clock import future_grid
+from hsmmkit.utils.errors import ConfigError, NumericalError
+from hsmmkit.utils.rng import FORECAST_PATHS, PURPOSE_FORECAST, key_for
 
-from regimekit.engine.explicit_duration import ExplicitDurationEngine
-from regimekit.inference.covariate_forecasters import ColumnMap, FreezeForecaster, make_forecaster
-from regimekit.inference.forecast import forecast_paths
-from regimekit.utils.clock import future_grid
-from regimekit.utils.errors import ConfigError, NumericalError
-from regimekit.utils.rng import FORECAST_PATHS, PURPOSE_FORECAST, key_for
 from tests.helpers.forecast_fixtures import (
     DT,
     QUANTILES,

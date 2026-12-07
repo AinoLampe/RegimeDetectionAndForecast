@@ -5,17 +5,16 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-
-from regimekit.data.calendar import (
+from hsmmkit.data.calendar import (
     AlignedCovariates,
     Grid,
     align_covariate,
     align_covariates,
     build_grid,
 )
-from regimekit.data.contracts import CovariateSeries, ObservationSet
-from regimekit.utils.clock import is_irregular
-from regimekit.utils.errors import ConfigError, DataError
+from hsmmkit.data.contracts import CovariateSeries, ObservationSet
+from hsmmkit.utils.clock import is_irregular
+from hsmmkit.utils.errors import ConfigError, DataError
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 

@@ -9,17 +9,17 @@ import jax.numpy as jnp
 import numpy as np
 import pandas as pd
 import pytest
+from hsmmkit.data.prepare import Preparer
+from hsmmkit.evaluation.backtest import OriginHook, run_backtest
+from hsmmkit.evaluation.metrics.registry import better_of, resolve
+from hsmmkit.evaluation.results import BacktestResult
+from hsmmkit.plugins import REGISTRY
+from hsmmkit.utils.errors import ConfigError, DataError
 
-from regimekit.data.prepare import Preparer
-from regimekit.evaluation.backtest import OriginHook, run_backtest
-from regimekit.evaluation.metrics.registry import better_of, resolve
-from regimekit.evaluation.results import BacktestResult
-from regimekit.finance.config import StrategyCfg
-from regimekit.finance.metrics import max_drawdown, sharpe
-from regimekit.finance.report import strategy_section
-from regimekit.finance.strategies import StrategyHook, make_strategy, strategy_frame
-from regimekit.plugins import REGISTRY
-from regimekit.utils.errors import ConfigError, DataError
+from regimekit.config import StrategyCfg
+from regimekit.metrics import max_drawdown, sharpe
+from regimekit.report import strategy_section
+from regimekit.strategies import StrategyHook, make_strategy, strategy_frame
 from tests.helpers import backtest_fixtures as bf
 
 pytestmark = pytest.mark.finance
@@ -84,7 +84,7 @@ def test_e10_t07a_strategy_metrics_read_extras_and_declare_their_direction() -> 
         "lower",
         None,
     )
-    assert next(e for e in REGISTRY.entries("metric") if e.name == "sharpe").provenance == "regimekit.finance"
+    assert next(e for e in REGISTRY.entries("metric") if e.name == "sharpe").provenance == "regimekit"
 
 
 def test_e10_t07a_backtest_with_the_hook_fills_extras_and_the_report_section(tmp_path: Path) -> None:

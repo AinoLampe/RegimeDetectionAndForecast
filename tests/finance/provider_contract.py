@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from hsmmkit.data.contracts import CovariateSeries, ObservationSet
 
-from regimekit.data.contracts import CovariateSeries, ObservationSet
-from regimekit.finance.errors import ProviderError
-from regimekit.finance.providers.base import DataProvider
+from regimekit.errors import ProviderError
+from regimekit.providers.base import DataProvider
 
 
 def _check_times(times: np.ndarray) -> None:

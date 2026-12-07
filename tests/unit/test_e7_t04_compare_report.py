@@ -8,19 +8,19 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 import pytest
-
-from regimekit.evaluation.compare import (
+from hsmmkit.evaluation.compare import (
     CompareEntry,
     best_configs,
     check_snapshots,
     comparison_table,
     render_markdown,
 )
-from regimekit.evaluation.report import SECTIONS, build_report
-from regimekit.evaluation.results import BacktestResult
-from regimekit.finance.report import strategy_section
-from regimekit.persistence.results import read_backtest, write_backtest
-from regimekit.utils.errors import ConfigError, DataError
+from hsmmkit.evaluation.report import SECTIONS, build_report
+from hsmmkit.evaluation.results import BacktestResult
+from hsmmkit.persistence.results import read_backtest, write_backtest
+from hsmmkit.utils.errors import ConfigError, DataError
+
+from regimekit.report import strategy_section
 from tests.helpers import backtest_fixtures as bf
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
@@ -202,7 +202,7 @@ def test_e7_t04_metric_filter_keeps_the_in_sample_criteria() -> None:
 
 def test_e7_t04_stored_results_without_snapshot_ids_are_a_persistence_error(tmp_path: Path) -> None:
     """A `backtest.json` lacking `snapshot_ids` cannot be reused."""
-    from regimekit.utils.errors import PersistenceError
+    from hsmmkit.utils.errors import PersistenceError
 
     write_backtest(_result(-1.0, 0.01, -500.0, 10.0), tmp_path, {"n_free": 1})
     with pytest.raises(PersistenceError, match="snapshot_ids"):

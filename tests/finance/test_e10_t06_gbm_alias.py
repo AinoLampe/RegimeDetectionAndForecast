@@ -7,15 +7,15 @@ from pathlib import Path
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.config.schema import EmissionCfg, ParamCfg
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.model.build import EMISSION_FAMILIES, BuildInputs, build_model_spec_from
+from hsmmkit.model.emission.gaussian import GaussianFamily
+from hsmmkit.plugins import REGISTRY
+from hsmmkit.utils.errors import ConfigError
 
-from regimekit.config.schema import EmissionCfg, ParamCfg
-from regimekit.config.yaml_io import load_config
-from regimekit.finance.config import FinanceConfig
-from regimekit.finance.emission.gbm import GBMFamily
-from regimekit.model.build import EMISSION_FAMILIES, BuildInputs, build_model_spec_from
-from regimekit.model.emission.gaussian import GaussianFamily
-from regimekit.plugins import REGISTRY
-from regimekit.utils.errors import ConfigError
+from regimekit.config import FinanceConfig
+from regimekit.emission.gbm import GBMFamily
 
 pytestmark = pytest.mark.finance
 
@@ -29,7 +29,7 @@ SIGMA = np.array([[0.1, 0.2], [0.15, 0.25], [0.3, 0.4]])
 def test_e10_t06_gbm_is_registered_by_finance_and_is_a_gaussian() -> None:
     """Provenance finance; subclass of the core family with the fixed options."""
     entry = next(e for e in REGISTRY.entries("emission") if e.name == "gbm")
-    assert entry.provenance == "regimekit.finance"
+    assert entry.provenance == "regimekit"
     assert EMISSION_FAMILIES["gbm"] is GBMFamily
     fam = GBMFamily()
     assert isinstance(fam, GaussianFamily)

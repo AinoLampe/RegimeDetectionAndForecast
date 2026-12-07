@@ -10,10 +10,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from hsmmkit.data.contracts import CovariateSeries, ObservationSet
+from hsmmkit.utils.errors import ConfigError, DataError
 
-from regimekit.data.contracts import CovariateSeries, ObservationSet
-from regimekit.finance.cache import Cache, CacheableProvider, CachedProvider, SnapshotPolicy
-from regimekit.utils.errors import ConfigError, DataError
+from regimekit.cache import Cache, CacheableProvider, CachedProvider, SnapshotPolicy
 
 pytestmark = pytest.mark.finance
 

@@ -6,12 +6,12 @@ import json
 from pathlib import Path
 
 import pytest
+from hsmmkit.config.migrate import _MIGRATIONS, CURRENT_SCHEMA_VERSION, migrate, register_migration
+from hsmmkit.config.yaml_io import dump_resolved, export_json_schema, load_config
+from hsmmkit.utils.errors import ConfigError
 from ruamel.yaml import YAML
 
-from regimekit.config.migrate import _MIGRATIONS, CURRENT_SCHEMA_VERSION, migrate, register_migration
-from regimekit.config.yaml_io import dump_resolved, export_json_schema, load_config
-from regimekit.finance import FinanceConfig
-from regimekit.utils.errors import ConfigError
+from regimekit import FinanceConfig
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
@@ -65,11 +65,8 @@ def test_e1_t02b_export_json_schema_has_registered_family_enum_and_no_profile(tm
     export_json_schema(out_path, FinanceConfig)
     schema = json.loads(out_path.read_text())
     assert "profile" not in schema["properties"]
-    assert schema["$defs"]["FinanceEmissionCfg"]["properties"]["family"]["enum"] == [
-        "gaussian",
-        "gbm",
-        "student_t",
-    ]
+    families = schema["$defs"]["FinanceEmissionCfg"]["properties"]["family"]["enum"]
+    assert {"gaussian", "gbm", "student_t"} <= set(families)
     assert "provider" in schema["$defs"]["SourceCfg"]["properties"]["kind"]["enum"]
 
     # DataSection is referenced via $ref/$defs (standard pydantic v2 JSON-Schema shape); resolve

@@ -15,14 +15,14 @@ from provider_contract import (
     check_window_inclusive,
 )
 
-from regimekit.finance.errors import ProviderError
-from regimekit.finance.providers import (
+from regimekit.errors import ProviderError
+from regimekit.providers import (
     CsvProvider,
     get_provider,
     register,
     registered_providers,
 )
-from regimekit.finance.providers.base import throttle, with_retries
+from regimekit.providers.base import throttle, with_retries
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "csv"
 

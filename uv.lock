@@ -857,6 +857,29 @@ wheels = [
 ]
 
 [[package]]
+name = "hsmmkit"
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "equinox" },
+    { name = "jax" },
+    { name = "jaxtyping" },
+    { name = "numpy" },
+    { name = "optax" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "pydantic" },
+    { name = "ruamel-yaml" },
+    { name = "safetensors" },
+    { name = "structlog" },
+    { name = "typer" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/25/c5/584b7e8a9ac520f144bcf5024737d2a3a0ed17669760e0571d1648fb1fdd/hsmmkit-0.5.0.tar.gz", hash = "sha256:0d8b6e341815cca649693159514ac278f4fee4a2526b9e816f1622387c268ebe", size = 1567102, upload-time = "2026-12-05T18:48:53.697Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4e/38/3e33983a91262c624576afc546eec3d4f99f2b42f1d3e1c303e9d25b8060/hsmmkit-0.5.0-py3-none-any.whl", hash = "sha256:bb5d254bd2f5946123111b9583521aae49acaf29ca34c4cb53663a29ab5ed2e1", size = 524984, upload-time = "2026-12-05T18:48:52.195Z" },
+]
+
+[[package]]
 name = "humanize"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1786,15 +1809,6 @@ wheels = [
 ]
 
 [[package]]
-name = "multipledispatch"
-version = "1.0.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/fe/3e/a62c3b824c7dec33c4a1578bcc842e6c30300051033a4e5975ed86cc2536/multipledispatch-1.0.0.tar.gz", hash = "sha256:5c839915465c68206c3e9c473357908216c28383b425361e5d144594bf85a7e0", size = 12385, upload-time = "2023-06-27T16:45:11.074Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/51/c0/00c9809d8b9346eb238a6bbd5f83e846a4ce4503da94a4c08cb7284c325b/multipledispatch-1.0.0-py3-none-any.whl", hash = "sha256:0c53cd8b077546da4e48869f49b13164bebafd0c2a5afceb6bb6a316e7fb46e4", size = 12818, upload-time = "2023-06-27T16:45:09.418Z" },
-]
-
-[[package]]
 name = "multitasking"
 version = "0.0.13"
 source = { registry = "https://pypi.org/simple" }
@@ -1988,22 +2002,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/a1/d2/4e1014173aa3c55e6a756e0e567290743a6ab33a288460374d7ef6bcd239/numpy-2.5.3-cp315-cp315t-win32.whl", hash = "sha256:f54660b0eb6b0b9f36e7fe1cdfdff472028dd0d14acd9b9b65098efbad059469", size = 6330292, upload-time = "2026-09-06T16:27:38.149Z" },
     { url = "https://files.pythonhosted.org/packages/6c/b0/ff5658a58199b7bcaad87bf260eef6713d9d42cca4e028f935b4fc5fbac6/numpy-2.5.3-cp315-cp315t-win_amd64.whl", hash = "sha256:1aad64d99730d013cfc6debafed22783b4fc5a7f4b8bc744d2d8cf7dcc880551", size = 12884918, upload-time = "2026-09-06T16:27:40.965Z" },
     { url = "https://files.pythonhosted.org/packages/fb/0b/b12a2df5d1b774bd9007a6fdff9381145b6223d37f11afc9c37ab0efd9a1/numpy-2.5.3-cp315-cp315t-win_arm64.whl", hash = "sha256:befa1ae5bd6030b3f512b43ff3fa5290bbed6b84411a44244b14adf835f5b89d", size = 10850807, upload-time = "2026-09-06T16:27:43.868Z" },
-]
-
-[[package]]
-name = "numpyro"
-version = "0.22.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "jax" },
-    { name = "jaxlib" },
-    { name = "multipledispatch" },
-    { name = "numpy" },
-    { name = "tqdm" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/80/02/da157d8fb360d89ea4a3d90af3ef07567c0c03e24eed18f65471c0383dcf/numpyro-0.22.0.tar.gz", hash = "sha256:d428b688f7c6d1f9089b730c242a3817452609e3672bd62bbc1b02ce17f069bb", size = 496904, upload-time = "2026-09-18T08:51:38.998Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ef/92/9ae7feac5d317e3b936ac61ff1695634df8dc28f928486e1490f74dcbab6/numpyro-0.22.0-py3-none-any.whl", hash = "sha256:0bbcd8e5319876306eaea595bc78c09201cbcde89bd5856f2867ab65e1dab0a5", size = 444911, upload-time = "2026-09-18T08:51:37.81Z" },
 ]
 
 [[package]]
@@ -2861,26 +2859,18 @@ name = "regimekit"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
-    { name = "equinox" },
+    { name = "hsmmkit" },
     { name = "jax" },
-    { name = "jaxtyping" },
     { name = "numpy" },
-    { name = "optax" },
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "pydantic" },
-    { name = "ruamel-yaml" },
-    { name = "safetensors" },
-    { name = "structlog" },
     { name = "typer" },
 ]
 
 [package.optional-dependencies]
 gpu = [
     { name = "jax", extra = ["cuda12"] },
-]
-mcmc = [
-    { name = "numpyro" },
 ]
 providers = [
     { name = "curl-cffi" },
@@ -2917,25 +2907,19 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "curl-cffi", marker = "extra == 'providers'", specifier = ">=0.15" },
-    { name = "equinox", specifier = ">=0.13" },
     { name = "fredapi", marker = "extra == 'providers'", specifier = ">=0.5" },
+    { name = "hsmmkit", specifier = ">=0.5,<0.6" },
     { name = "jax", specifier = ">=0.11" },
     { name = "jax", extras = ["cuda12"], marker = "extra == 'gpu'", specifier = ">=0.11" },
-    { name = "jaxtyping", specifier = ">=0.3" },
     { name = "numpy", specifier = ">=2.1" },
-    { name = "numpyro", marker = "extra == 'mcmc'", specifier = ">=0.20" },
-    { name = "optax", specifier = ">=0.2.8" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pandas-datareader", marker = "extra == 'providers'", specifier = ">=0.10" },
     { name = "pyarrow", specifier = ">=25" },
     { name = "pydantic", specifier = ">=2.13" },
-    { name = "ruamel-yaml", specifier = ">=0.18" },
-    { name = "safetensors", specifier = ">=0.8.0" },
-    { name = "structlog", specifier = ">=25" },
     { name = "typer", specifier = ">=0.15" },
     { name = "yfinance", marker = "extra == 'providers'", specifier = ">=1.7" },
 ]
-provides-extras = ["gpu", "providers", "mcmc"]
+provides-extras = ["gpu", "providers"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -3316,18 +3300,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/92/d4/e85ce614bf45b1a7fe13b82cc687819c2eaac5a1dd94b84834322095fd98/towncrier-26.9.0.tar.gz", hash = "sha256:ace9031631c718cc0709107b8755e6e31350eb8acdc877af43df3177addb9a55", size = 79338, upload-time = "2026-09-04T12:57:25.341Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/82/88/f9340b545dafa64de053798e760515a2736fbb60092cf9aa6b146ccf3ede/towncrier-26.9.0-py3-none-any.whl", hash = "sha256:ae4d223e6aadaff98d29b7f09e58d9c9ccf4cd3b455a2d2e0486d432cd8bf660", size = 67030, upload-time = "2026-09-04T12:57:23.986Z" },
-]
-
-[[package]]
-name = "tqdm"
-version = "4.70.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz", hash = "sha256:cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4", size = 171846, upload-time = "2026-09-11T07:25:16.601Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl", hash = "sha256:c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73", size = 80199, upload-time = "2026-09-11T07:25:14.599Z" },
 ]
 
 [[package]]

@@ -10,17 +10,17 @@ import numpy as np
 import pandas as pd
 import pytest
 from click.testing import Result
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.estimation.results import FitResult
+from hsmmkit.inference.decode import decode
+from hsmmkit.model.build import build_model_spec
+from hsmmkit.model.params.manager import ParamManager
+from hsmmkit.persistence.results import read_prepared
+from hsmmkit.persistence.store import ModelStore
 from typer.testing import CliRunner
 
-from regimekit.config.yaml_io import load_config
-from regimekit.estimation.results import FitResult
-from regimekit.finance import FinanceConfig
-from regimekit.finance.cli import app
-from regimekit.inference.decode import decode
-from regimekit.model.build import build_model_spec
-from regimekit.model.params.manager import ParamManager
-from regimekit.persistence.results import read_prepared
-from regimekit.persistence.store import ModelStore
+from regimekit import FinanceConfig
+from regimekit.cli import app
 from tests.integration.test_e2_t08_fetch import _fetch, _write_csv_project
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
@@ -200,7 +200,7 @@ def test_e6_t02_run_decode_builds_engine_from_estimation_config(
     `parallel_scan: true`/a non-default `chunk_size` would silently use different engine settings
     than the fit did).
     """
-    from regimekit import project as app_module
+    from hsmmkit import project as app_module
 
     config = _write_csv_project(tmp_path, estimation__parallel_scan=True)
     out = tmp_path / "out"
@@ -211,9 +211,9 @@ def test_e6_t02_run_decode_builds_engine_from_estimation_config(
     captured: dict[str, object] = {}
     real_decode = app_module.decode_posterior
 
-    def _spy_decode(fit: object, data: object, engine: object = None) -> object:
-        captured["engine"] = engine
-        return real_decode(fit, data, engine)  # type: ignore[arg-type]
+    def _spy_decode(fit: object, data: object, **kwargs: object) -> object:
+        captured["engine"] = kwargs.get("engine")
+        return real_decode(fit, data, **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(app_module, "decode_posterior", _spy_decode)
     result = _decode(config, out, model_dir)

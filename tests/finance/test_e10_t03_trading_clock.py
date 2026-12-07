@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from hsmmkit.data.calendar import build_grid
+from hsmmkit.data.contracts import ObservationSet
 
-from regimekit.data.calendar import build_grid
-from regimekit.data.contracts import ObservationSet
-from regimekit.finance.clocks import TRADING_DAYS_PER_YEAR, TradingClock, TradingOpts
+from regimekit.clocks import TRADING_DAYS_PER_YEAR, TradingClock, TradingOpts
 
 pytestmark = pytest.mark.finance
 

@@ -7,16 +7,19 @@ from typing import Any
 
 import pandas as pd
 import pytest
+from hsmmkit.plugins import REGISTRY
+from hsmmkit.testing.source_contract import SourceCase, check_source
+from hsmmkit.utils.errors import ConfigError
 
-from regimekit.finance.config import FinanceDataSection
-from regimekit.finance.errors import ProviderError
-from regimekit.finance.providers.csv import CsvProvider
-from regimekit.finance.providers.source import FetchContext
-from regimekit.plugins import REGISTRY
-from regimekit.testing.source_contract import FIXTURES, SourceCase, check_source
-from regimekit.utils.errors import ConfigError
+from regimekit.config import FinanceDataSection
+from regimekit.errors import ProviderError
+from regimekit.providers.csv import CsvProvider
+from regimekit.providers.source import FetchContext
 
 pytestmark = pytest.mark.finance
+
+# the synthetic `gauss` fixture (the installed `hsmmkit` wheel does not ship its tests directory)
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "sources"
 
 
 def _provider_case(tmp_path: Path) -> SourceCase:
@@ -69,7 +72,7 @@ def _provider_case(tmp_path: Path) -> SourceCase:
 def test_e10_t04b_provider_source_passes_the_contract_suite(tmp_path: Path) -> None:
     """AC1: the `provider` kind (CSV adapter, offline) passes `source_contract`; provenance is finance."""
     entry = next(e for e in REGISTRY.entries("source") if e.name == "provider")
-    assert entry.provenance == "regimekit.finance"
+    assert entry.provenance == "regimekit"
     check_source("provider", _provider_case(tmp_path))
 
 
@@ -89,7 +92,7 @@ def test_e10_t04b_second_load_is_served_by_the_cache(tmp_path: Path, monkeypatch
 
     monkeypatch.setattr(CsvProvider, "fetch_prices", prices)
     monkeypatch.setattr(CsvProvider, "fetch_series", series)
-    from regimekit.data.sources.base import get_source, validate_options
+    from hsmmkit.data.sources.base import get_source, validate_options
 
     source = get_source("provider")
     opts = validate_options("provider", case.options(True), "data.source")
@@ -104,7 +107,7 @@ def test_e10_t04b_second_load_is_served_by_the_cache(tmp_path: Path, monkeypatch
 
 def test_e10_t04b_provider_source_needs_a_fetch_context(tmp_path: Path) -> None:
     """Without the context there is no cache to go through: `ConfigError` on `data.source.kind`."""
-    from regimekit.data.sources.base import get_source, validate_options
+    from hsmmkit.data.sources.base import get_source, validate_options
 
     case = _provider_case(tmp_path)
     opts = validate_options("provider", case.options(True), "data.source")

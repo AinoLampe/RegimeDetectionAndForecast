@@ -6,7 +6,7 @@ provider's own terms of service when you fetch and cache data locally.
 
 ## yfinance (default price provider)
 
-`regimekit.finance.providers.yfinance.YFinanceProvider` downloads indices, ETFs and FX from Yahoo! Finance.
+`regimekit.providers.yfinance.YFinanceProvider` downloads indices, ETFs and FX from Yahoo! Finance.
 It needs the optional extra: `uv sync --extra providers` (`yfinance >= 1.7` and `curl_cffi`, used to
 impersonate a browser session).
 
@@ -26,7 +26,7 @@ impersonate a browser session).
 
 ## stooq (daily fallback, EU coverage)
 
-`regimekit.finance.providers.stooq.StooqProvider` is an end-of-day fallback for when Yahoo is unavailable.
+`regimekit.providers.stooq.StooqProvider` is an end-of-day fallback for when Yahoo is unavailable.
 
 - **API key.** Set the environment variable `STOOQ_API_KEY`. Without it the adapter raises a `ProviderError`
   with setup instructions *before* any network call. The key is never logged and never appears in errors.
@@ -46,7 +46,7 @@ impersonate a browser session).
 
 ## fred (macro and volatility covariates)
 
-`regimekit.finance.providers.fred.FredProvider` fetches covariate series such as `VIXCLS` (VIX close) and
+`regimekit.providers.fred.FredProvider` fetches covariate series such as `VIXCLS` (VIX close) and
 `T10Y2Y` (10y-2y Treasury spread) from FRED. The default client uses `fredapi` (`uv sync --extra providers`).
 
 - **API key.** Set the environment variable `FRED_API_KEY` (free at fredaccount.stlouisfed.org). Without it
@@ -68,7 +68,7 @@ impersonate a browser session).
 
 ## cboe (VIX / VVIX history files)
 
-`regimekit.finance.providers.cboe.CboeProvider` reads CBOE's daily index history CSV files. No API key and no
+`regimekit.providers.cboe.CboeProvider` reads CBOE's daily index history CSV files. No API key and no
 extra dependency are needed.
 
 - **Series.** A `series_id` is a key of the adapter's `urls` mapping. The defaults (`DEFAULT_URLS`) are
@@ -83,7 +83,7 @@ extra dependency are needed.
 
 ## tiingo (optional, clean US end-of-day)
 
-`regimekit.finance.providers.tiingo.TiingoProvider` fetches US end-of-day prices from Tiingo's REST API. It
+`regimekit.providers.tiingo.TiingoProvider` fetches US end-of-day prices from Tiingo's REST API. It
 uses only the Python standard library, so no extra dependency is needed and the adapter is always available.
 
 - **API key.** Set the environment variable `TIINGO_API_KEY`. Without it the adapter raises a
@@ -103,7 +103,7 @@ uses only the Python standard library, so no extra dependency is needed and the 
 
 ## Local cache, snapshots and offline replay
 
-`regimekit.finance.cache.CachedProvider` wraps a provider (the `fetch` command wires it up) and stores what was
+`regimekit.cache.CachedProvider` wraps a provider (the `fetch` command wires it up) and stores what was
 fetched as parquet under `data.cache.dir` (default `~/.cache/regimekit`, `~` expanded):
 
 ```text
@@ -145,7 +145,7 @@ fetched as parquet under `data.cache.dir` (default `~/.cache/regimekit`, `~` exp
    `evaluation.backtest.initial_train` years, capped at the full span. The data is then
    transformed (see [Data contracts](contracts.md)).
 3. Outputs go to `--out`, or to `project.output_dir` when `--out` is not given:
-   - `prepared.parquet`: the `PreparedDataset`, bit-exact (`regimekit.persistence.results.read_prepared`
+   - `prepared.parquet`: the `PreparedDataset`, bit-exact (`hsmmkit.persistence.results.read_prepared`
      reads it back);
    - `prep_stats.json`: the standardization statistics;
    - `snapshots.json`: the snapshot id of the primary and each covariate. `--offline` re-runs from the

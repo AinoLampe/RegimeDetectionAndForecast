@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 from ruamel.yaml import YAML
 
-from regimekit.finance import FinanceConfig
+from regimekit import FinanceConfig
 from tests.helpers.finance_config import parse_v1
 
 APPENDIX_A = Path(__file__).resolve().parents[1] / "fixtures" / "configs" / "appendix_a.yaml"

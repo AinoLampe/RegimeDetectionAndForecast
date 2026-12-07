@@ -9,16 +9,16 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
+from hsmmkit.config.schema import SourceCfg
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.data.contracts import CovariateSeries, ObservationSet, PreparedDataset, PrepStats
+from hsmmkit.data.prepare import Preparer, prep_stats_from_json, prep_stats_to_json
+from hsmmkit.data.transforms import apply_transforms
+from hsmmkit.utils.errors import ConfigError, DataError
 
-from regimekit.config.schema import SourceCfg
-from regimekit.config.yaml_io import load_config
-from regimekit.data.contracts import CovariateSeries, ObservationSet, PreparedDataset, PrepStats
-from regimekit.data.prepare import Preparer, prep_stats_from_json, prep_stats_to_json
-from regimekit.data.transforms import apply_transforms
-from regimekit.finance import FinanceConfig
-from regimekit.finance.config import FinanceCovariateCfg, FinanceDataSection, FinancePrepCfg
-from regimekit.finance.transforms import log_returns
-from regimekit.utils.errors import ConfigError, DataError
+from regimekit import FinanceConfig
+from regimekit.config import FinanceCovariateCfg, FinanceDataSection, FinancePrepCfg
+from regimekit.transforms import log_returns
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 

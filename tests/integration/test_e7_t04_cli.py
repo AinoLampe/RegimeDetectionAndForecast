@@ -10,11 +10,11 @@ import pandas as pd
 import pyarrow.parquet as pq
 import pytest
 from click.testing import Result
+from hsmmkit.evaluation.report import SECTIONS
+from hsmmkit.persistence.results import read_backtest
 from typer.testing import CliRunner
 
-from regimekit.evaluation.report import SECTIONS
-from regimekit.finance.cli import app
-from regimekit.persistence.results import read_backtest
+from regimekit.cli import app
 from tests.integration.test_e2_t08_fetch import _write_csv_project
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

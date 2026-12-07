@@ -6,11 +6,11 @@ import json
 
 import numpy as np
 import pytest
+from hsmmkit.data.contracts import ObservationSet
+from hsmmkit.data.quality import duplicate_times, generic_checks, index_gaps, mad_outliers
 
-from regimekit.data.contracts import ObservationSet
-from regimekit.data.quality import duplicate_times, generic_checks, index_gaps, mad_outliers
-from regimekit.finance.quality import build_quality_report
-from regimekit.finance.transforms import log_returns
+from regimekit.quality import build_quality_report
+from regimekit.transforms import log_returns
 
 pytestmark = pytest.mark.finance
 
@@ -62,8 +62,8 @@ def test_e10_t05_finance_report_keeps_its_findings_and_adds_the_generic_section(
 
 
 def test_e10_t05_log_returns_are_the_moved_finance_transform() -> None:
-    """`log_returns` lives in `regimekit.finance.transforms`, registered as the `log_returns` transform."""
-    from regimekit.data.transforms import get_observation_transform
+    """`log_returns` lives in `regimekit.transforms`, registered as the `log_returns` transform."""
+    from hsmmkit.data.transforms import get_observation_transform
 
     prices = np.array([[100.0], [101.0], [99.0]])
     times = np.array(["2024-01-01", "2024-01-02", "2024-01-03"], dtype="datetime64[ns]")

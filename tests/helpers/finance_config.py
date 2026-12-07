@@ -5,10 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from regimekit.config.migrate import migrate
-from regimekit.config.schema import parse_project_config
-from regimekit.config.yaml_io import load_config
-from regimekit.finance import FinanceConfig
+from hsmmkit.config.migrate import migrate
+from hsmmkit.config.schema import parse_project_config
+from hsmmkit.config.yaml_io import load_config
+
+from regimekit import FinanceConfig
 
 
 def parse_v1(data: dict[str, Any]) -> FinanceConfig:

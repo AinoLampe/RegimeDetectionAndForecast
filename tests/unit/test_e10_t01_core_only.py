@@ -1,4 +1,4 @@
-"""E10-T01 AC4: the `HSMM_CORE_ONLY=1` finder blocks `regimekit.finance` and the provider packages."""
+"""E10-T01 AC4: the `HSMM_CORE_ONLY=1` finder blocks `regimekit` and the provider packages."""
 
 from __future__ import annotations
 
@@ -35,8 +35,8 @@ def _run(module: str, *, core_only: bool) -> str:
 @pytest.mark.parametrize(
     "module",
     [
-        "regimekit.finance",
-        "regimekit.finance.providers",
+        "regimekit",
+        "regimekit.providers",
         "yfinance",
         "fredapi",
         "pandas_datareader",
@@ -50,23 +50,12 @@ def test_e10_t01_core_only_blocks_finance_and_provider_packages(module: str) -> 
 
 def test_e10_t01_without_the_flag_finance_imports() -> None:
     """Without the flag finance imports."""
-    assert _run("regimekit.finance", core_only=False) == "IMPORTED"
+    assert _run("regimekit", core_only=False) == "IMPORTED"
 
 
 def test_e10_t01_core_only_keeps_core_packages_importable() -> None:
     """Core only keeps core packages importable."""
-    assert _run("regimekit.engine", core_only=True) == "IMPORTED"
-
-
-def test_e10_t01_pr_workflow_has_a_core_only_job_that_uploads_failing_ids() -> None:
-    """Pr workflow has a core only job that uploads failing ids."""
-    from ruamel.yaml import YAML
-
-    doc = YAML(typ="safe").load(ROOT / ".github" / "workflows" / "pr.yml")
-    job = doc["jobs"]["core-only"]
-    assert "continue-on-error" not in job  # required since E10-T07b
-    assert any("nox -s core" in str(s.get("run", "")) for s in job["steps"])
-    assert any(s.get("uses", "").startswith("actions/upload-artifact") for s in job["steps"])
+    assert _run("hsmmkit.engine", core_only=True) == "IMPORTED"
 
 
 def test_e10_t01_adr_0014_is_proposed() -> None:
