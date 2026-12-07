@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 import jax
+import numpy as np
+from hsmmkit.config.schema import BacktestCfg
 from hsmmkit.data.batch import SequenceBatch
 from hsmmkit.data.contracts import ObservationSet, PreparedDataset
 from hsmmkit.data.prepare import Preparer, PrepDiagnostics, prep_stats_to_json
@@ -23,7 +25,8 @@ from hsmmkit.evaluation.backtest import OriginHook
 from hsmmkit.inference.results import PosteriorResult
 from hsmmkit.persistence.results import write_posterior, write_prepared
 from hsmmkit.plugins import REGISTRY
-from hsmmkit.project import FetchedInputs, Project, _train_end
+from hsmmkit.project import FetchedInputs, Project
+from hsmmkit.utils.clock import CALENDAR_DAYS_PER_YEAR
 from hsmmkit.utils.errors import ConfigError, DataError, PersistenceError
 from hsmmkit.utils.logging import get_logger
 
@@ -38,6 +41,20 @@ from regimekit.strategies import StrategyHook, make_strategy
 __all__ = ["BUNDLE_SUFFIX", "FinanceProject"]
 
 BUNDLE_SUFFIX = ".rkmodel"
+
+
+def _train_end(obs: ObservationSet, backtest: BacktestCfg) -> Any:  # noqa: ANN401  (timestamp or step index)
+    """End of the initial training window (the library's rule, kept public-API-only here)."""
+    if obs.times is None:
+        n = int(obs.values.shape[0])
+        steps = backtest.initial_train_steps
+        return n - 1 if steps is None else min(steps, n) - 1
+    times = obs.require_times()
+    if backtest.initial_train_steps is not None:
+        return times[min(backtest.initial_train_steps, times.shape[0]) - 1]
+    assert backtest.initial_train is not None
+    seconds = round(backtest.initial_train * CALENDAR_DAYS_PER_YEAR * 86_400)
+    return min(times[0] + np.timedelta64(seconds, "s"), times[-1])
 
 
 def _two_newest_generations(
