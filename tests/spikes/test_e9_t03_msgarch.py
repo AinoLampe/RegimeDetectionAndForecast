@@ -17,11 +17,11 @@ from hsmmkit.model.params.priors import DirichletPrior
 from hsmmkit.model.spec import ModelSpec
 from hsmmkit.model.transition import JumpTransition
 from hsmmkit.statespace.builders import build_expanded
-from tests.reference.ref_garch import garch11_loglik, simulate_garch11
 
 from regimekit.emission.gbm import GBMFamily
 from regimekit.emission.msgarch import MSGARCHFamily
 from tests.helpers.engine_fixtures import DT, make_dataset
+from tests.reference.ref_garch import garch11_loglik, simulate_garch11
 
 pytestmark = pytest.mark.finance
 
