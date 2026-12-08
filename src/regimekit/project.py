@@ -35,7 +35,7 @@ from regimekit.cache import Cache, SnapshotPolicy
 from regimekit.config import FinanceConfig, PriceSource
 from regimekit.persistence import extension_payloads
 from regimekit.providers.source import FetchContext
-from regimekit.quality import DataQualityReport, build_quality_report
+from regimekit.quality import DataQualityReport, build_quality_report, joint_masked_summary
 from regimekit.report import strategy_section
 from regimekit.strategies import StrategyHook, make_strategy
 
@@ -192,6 +192,11 @@ class FinanceProject(Project):
             staleness=None if diagnostics is None else diagnostics.staleness,
             dropped_rows=_dropped_rows(diagnostics, completed=failure is None),
         )
+        if failure is None and config.model.emission.covariance == "full":
+            info, warns = joint_masked_summary(np.asarray(dataset.mask))
+            report = dataclasses.replace(report, joint_masked=info, warnings=[*report.warnings, *warns])
+            for w in warns:
+                log.warning(w)
         self.last_quality = report
         if write:
             try:

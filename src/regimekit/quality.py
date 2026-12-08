@@ -52,6 +52,9 @@ class DataQualityReport:
     adjustment: dict[str, Any] | None = None
     staleness: dict[str, dict[str, int]] = field(default_factory=dict)
     dropped_rows: dict[str, int] = field(default_factory=dict)
+    joint_masked: dict[str, Any] | None = None
+    """`covariance: full` only: rows masked as a whole because a series is missing (`rows`, `fraction`)."""
+    warnings: list[str] = field(default_factory=list)
     generic: dict[str, Any] | None = None
     """The core's generic checks (`hsmmkit.data.quality`): duplicates, index gaps, MAD outliers."""
 
@@ -104,6 +107,12 @@ class DataQualityReport:
             lines.append(f"- {name}: " + ", ".join(f"{k}: {v}" for k, v in hist.items()))
         lines += ["", "## Dropped rows", ""]
         lines += [f"- {k}: {v}" for k, v in self.dropped_rows.items()]
+        if self.joint_masked is not None:
+            j = self.joint_masked
+            lines += ["", "## Rows masked as a whole by the joint (full covariance) block", ""]
+            lines.append(f"- {j['rows']} rows ({j['fraction']:.2%})")
+        if self.warnings:
+            lines += ["", "## Warnings", "", *(f"- {w}" for w in self.warnings)]
         if self.generic is not None:
             g = self.generic
             lines += ["", "## Generic checks", ""]
@@ -197,6 +206,25 @@ def _adjustment(latest: ObservationSet, previous: ObservationSet) -> dict[str, A
         "discontinuous": bool(over.size),
         "first_time": _iso(common[over[0]]) if over.size else None,
     }
+
+
+JOINT_MASK_WARN = 0.05
+
+
+def joint_masked_summary(mask: np.ndarray) -> tuple[dict[str, Any], list[str]]:
+    """Rows of a `(T, M)` mask with any missing series (a joint block masks them whole) and the warning."""
+    arr = np.asarray(mask, dtype=bool)
+    arr = arr.reshape(arr.shape[0], -1)
+    rows = int(np.count_nonzero(~arr.all(axis=1)))
+    fraction = rows / max(arr.shape[0], 1)
+    info = {"rows": rows, "fraction": float(fraction)}
+    warn = []
+    if fraction > JOINT_MASK_WARN:
+        warn.append(
+            f"{fraction:.1%} of the rows ({rows}) have a missing series and are masked as a whole by the "
+            f"full-covariance emission (threshold {JOINT_MASK_WARN:.0%}); check the calendars of the symbols"
+        )
+    return info, warn
 
 
 def build_quality_report(

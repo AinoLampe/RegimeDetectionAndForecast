@@ -22,4 +22,15 @@ The `gbm` family registers when a finance configuration is validated (or when `r
 imported); the core never imports it. `gbm` ignores `scale_by_dt` / `ito_correction` in the configuration: a
 value that contradicts the family is a `ConfigError` at model build.
 
+### Correlated indices: `covariance: full` (E11-T09)
+
+Several primary series (`data.source.symbols`, `M > 1`) share one regime process. With
+`covariance: full` each regime has a mean vector `emission.mu (N, M)` and a full covariance
+`Sigma_i = L_i L_i^T`, parametrized by the packed Cholesky factor `emission.chol`; there is no `sigma`
+(`params.sigma` is a `ConfigError` that points to `params.chol`, optionally with an `lkj` prior). The Itô
+term uses `diag(Sigma_i)`. Initialization: `rolling_kmeans` clusters the first series' rolling scale and
+`Sigma_i` starts from the empirical covariance of each cluster (the core's init). A row in which any series
+is missing is masked as a whole; the quality report counts these rows (`joint_masked`) and warns above 5 %.
+See `examples/configs/two_index_full_cov.yaml`.
+
 The experimental MS-GARCH emission (E9-T03, ADR-0022) lives next to it in `regimekit.emission.msgarch`.

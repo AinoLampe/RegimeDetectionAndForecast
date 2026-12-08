@@ -108,3 +108,61 @@ def write_offline_project(
     with path.open("w", encoding="utf-8") as fh:
         yaml.dump(cfg, fh)
     return path
+
+
+TWO_INDEX_SIGMA = np.array([[0.10, 0.15], [0.35, 0.50]])
+TWO_INDEX_RHO = (0.3, 0.8)
+TWO_INDEX_MU = np.array([[0.08, 0.05], [-0.10, -0.05]])
+
+
+def write_two_index_csv(directory: Path, *, years: float = 3.0, seed: int = 11) -> int:
+    """Write `SYNTH_A.csv`, `SYNTH_B.csv`: two indices, one shared 2-regime path, correlated shocks."""
+    rng = np.random.default_rng(seed)
+    n_days = round(years * 252)
+    dates = pd.bdate_range("2021-01-04", periods=n_days)
+    regimes = np.empty(n_days, dtype=np.int64)
+    state, t = 0, 0
+    while t < n_days:
+        length = int(rng.geometric(1.0 / (90.0 if state == 0 else 40.0)))
+        regimes[t : t + length] = state
+        t += length
+        state = 1 - state
+    shocks = rng.standard_normal((n_days, 2))
+    rho = np.asarray(TWO_INDEX_RHO)[regimes]
+    shocks[:, 1] = rho * shocks[:, 0] + np.sqrt(1.0 - rho**2) * shocks[:, 1]
+    sigma, mu = TWO_INDEX_SIGMA[regimes], TWO_INDEX_MU[regimes]
+    log_ret = (mu - 0.5 * sigma**2) * DT + sigma * np.sqrt(DT) * shocks
+    close = np.array([3000.0, 4000.0]) * np.exp(np.cumsum(log_ret, axis=0))
+    text = dates.strftime("%Y-%m-%d")
+    for j, name in enumerate(("SYNTH_A", "SYNTH_B")):
+        pd.DataFrame({"time": text, "close": close[:, j], "adj_close": close[:, j]}).to_csv(
+            directory / f"{name}.csv", index=False
+        )
+    return n_days
+
+
+def write_two_index_project(
+    workdir: Path,
+    example: Path,
+    *,
+    years: float = 3.0,
+    seed: int = 11,
+    overrides: dict[str, Any] | None = None,
+) -> Path:
+    """Offline copy of the two-index example reading `SYNTH_A` / `SYNTH_B` through the `csv` provider."""
+    workdir.mkdir(parents=True, exist_ok=True)
+    write_two_index_csv(workdir, years=years, seed=seed)
+    yaml = YAML(typ="safe")
+    cfg = yaml.load(example.read_text(encoding="utf-8"))
+    cfg["data"]["primary"].update(
+        provider="csv", symbols=["SYNTH_A", "SYNTH_B"], start="2021-01-01", end=None
+    )
+    cfg["data"]["cache"]["dir"] = str(workdir / "cache")
+    cfg["project"]["output_dir"] = str(workdir / "runs")
+    _merge(cfg, {k: v for k, v in FAST_SETTINGS.items() if k != "evaluation"})
+    cfg["estimation"]["restarts"] = 3
+    _merge(cfg, overrides or {})
+    path = workdir / "config.yaml"
+    with path.open("w", encoding="utf-8") as fh:
+        yaml.dump(cfg, fh)
+    return path
