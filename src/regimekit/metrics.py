@@ -12,11 +12,8 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from hsmmkit.evaluation.metrics.registry import metric
-from hsmmkit.plugins import provenance_of
+from hsmmkit.evaluation.metrics.registry import FunctionMetric
 from hsmmkit.utils.errors import ConfigError
-
-PROVENANCE = provenance_of(__name__)
 
 
 def _trace(ctx: dict[str, object]) -> pd.DataFrame:
@@ -34,7 +31,6 @@ def _positions(trace: pd.DataFrame) -> np.ndarray:
     return trace[cols].to_numpy(dtype=np.float64)
 
 
-@metric("sharpe", {"strategy"}, better="higher", provenance=PROVENANCE)
 def sharpe(**ctx: object) -> float:
     """Annualized Sharpe `mean(r) / std(r) * sqrt(1 / mean(dt))` (sample std; constant return: `+-inf`)."""
     trace = _trace(ctx)
@@ -47,7 +43,6 @@ def sharpe(**ctx: object) -> float:
     return mean / sd * float(np.sqrt(periods_per_unit))
 
 
-@metric("max_drawdown", {"strategy"}, better="lower", provenance=PROVENANCE)
 def max_drawdown(**ctx: object) -> float:
     """Largest peak-to-trough fall of the equity curve, as a fraction of the peak (`>= 0`; starts at 1)."""
     equity = np.exp(np.cumsum(_trace(ctx)["return"].to_numpy(dtype=np.float64)))
@@ -56,14 +51,12 @@ def max_drawdown(**ctx: object) -> float:
     return float(np.max(1.0 - equity / peak))
 
 
-@metric("turnover", {"strategy"}, provenance=PROVENANCE)
 def turnover(**ctx: object) -> float:
     """Mean `sum_m |change in position|` per unit of clock time (per year on the trading/calendar clocks)."""
     trace = _trace(ctx)
     return float(trace["turnover"].sum() / trace["dt"].sum())
 
 
-@metric("hit_rate", {"strategy"}, better="higher", provenance=PROVENANCE)
 def hit_rate(**ctx: object) -> float:
     """Share of the periods with a non-zero position whose gross return `position . y` is positive.
 
@@ -74,3 +67,10 @@ def hit_rate(**ctx: object) -> float:
     if not invested.any():
         return 0.0
     return float(np.mean(trace["gross"].to_numpy(dtype=np.float64)[invested] > 0.0))
+
+
+SHARPE = FunctionMetric("sharpe", frozenset({"strategy"}), sharpe, better="higher")
+MAX_DRAWDOWN = FunctionMetric("max_drawdown", frozenset({"strategy"}), max_drawdown, better="lower")
+TURNOVER = FunctionMetric("turnover", frozenset({"strategy"}), turnover)
+HIT_RATE = FunctionMetric("hit_rate", frozenset({"strategy"}), hit_rate, better="higher")
+"""The finance metrics as registry objects (entry points `hsmmkit.metric`, e.g. `regimekit.metrics:SHARPE`)."""

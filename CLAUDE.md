@@ -64,8 +64,8 @@ uv run pytest tests/golden/test_e10_t01_v0_2_0.py -q     # v0.2.0 golden values,
 
 - Package layout (flat since E10-T09; there is **no** `regimekit.finance` shim): `regimekit.{providers, cache,
   clocks, transforms, quality, emission (gbm, msgarch), strategies, metrics, init, persistence, report, views,
-  config, project, cli, errors}`; `regimekit/_register.py` registers the components in the `hsmmkit` registries
-  (provenance `regimekit`); `regimekit.Project` is `FinanceProject`.
+  config, project, cli, errors, presets}`; the components are registered through `hsmmkit.<kind>` entry points
+  declared in `pyproject.toml` (provenance `regimekit`); `regimekit.Project` is `FinanceProject`.
 - `hsmmkit` names apply to `hsmmkit` only. Here: `RegimekitError` (an alias of `hsmmkit.HsmmkitError`),
   `ProviderError(hsmmkit.DataError)` with exit code 5, `REGIMEKIT_TYPECHECK`, `.rkmodel` bundles (`FinanceProject.save`
   rewrites the library's `.hsmm`), the `regimekit` CLI built with `hsmmkit.cli.app.build_app`.
@@ -94,8 +94,8 @@ uv run pytest tests/golden/test_e10_t01_v0_2_0.py -q     # v0.2.0 golden values,
 ## 4. Invariants
 
 1. `regimekit` imports `hsmmkit` through its public API only; `hsmmkit` never imports `regimekit`.
-2. Components are registered, never monkey-patched (extension rule D24). Registration is in-process through
-   `regimekit._register` until E16-T06 replaces it by entry points (`hsmmkit.<kind>` groups).
+2. Components are registered, never monkey-patched (extension rule D24). Registration is through the
+   `hsmmkit.<kind>` entry points of `pyproject.toml` (E16-T06); `import regimekit` registers nothing.
 3. No NaN/Inf leaves a public function (→ `NumericalError`); errors carry `path=`.
 4. No new runtime dependency without an ADR. Dev-group additions need a one-line reason in the commit body.
 5. No literal `252` outside `clocks.py`.

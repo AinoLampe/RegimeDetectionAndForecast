@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from hsmmkit.data.contracts import CovariateSeries, ObservationSet
-from hsmmkit.plugins import REGISTRY, provenance_of
 from hsmmkit.utils.errors import ConfigError, DataError
 from hsmmkit.utils.logging import get_logger
 from pydantic import BaseModel
@@ -115,4 +114,5 @@ class ProviderSource:
         return obs, covs
 
 
-REGISTRY.register("source", ProviderSource.name, ProviderSource(), provenance=provenance_of(__name__))
+PROVIDER_SOURCE = ProviderSource()
+"""The `provider` source kind (entry point `hsmmkit.source`)."""

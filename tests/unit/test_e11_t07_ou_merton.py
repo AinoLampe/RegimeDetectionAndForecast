@@ -149,7 +149,7 @@ def _cfg(family: str, params: dict[str, dict[str, object]], **extra: object) -> 
 
 
 def test_e11_t07_families_are_registered_with_the_regimekit_provenance() -> None:
-    """`ou` and `merton` are registered through `regimekit._register`."""
+    """`ou` and `merton` are discovered through the `hsmmkit.emission` entry points."""
     prov = {e.name: e.provenance for e in REGISTRY.entries("emission")}
     assert prov["ou"] == prov["merton"] == "regimekit"
 

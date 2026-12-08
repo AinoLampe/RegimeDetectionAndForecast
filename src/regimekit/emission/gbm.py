@@ -17,11 +17,9 @@ from typing import ClassVar
 from hsmmkit.config.schema import EmissionCfg
 from hsmmkit.model.emission.gaussian import GaussianFamily
 from hsmmkit.model.params import ParamSpec
-from hsmmkit.plugins import register
 from hsmmkit.utils.errors import ConfigError
 
 
-@register("emission", "gbm")
 @dataclass(frozen=True)
 class GBMFamily(GaussianFamily):
     """Per-state geometric Brownian motion emission (Gaussian log-returns)."""

@@ -1,0 +1,61 @@
+# Two-regime sanity example (Part I Appendix E): a calm and a turbulent GBM regime on the trading clock.
+# Reads the synthetic csv written by `hsmmkit presets write finance/two_regime_sanity <dir>`.
+schema_version: 1
+project:
+  name: two_regime_sanity
+  seed: 7
+  output_dir: runs/two_regime_sanity
+  log_level: INFO
+
+data:
+  source:
+    kind: csv
+    path: data/two_regime.csv
+    observation_columns: [close]
+    time_column: time
+  clock: trading
+  preparation:
+    observation_transform: log_returns
+    missing_observations: drop
+
+model:
+  n_states: 2
+  engine: expanded
+  d_max: 300
+  initial_state: uniform
+  emission:
+    family: gbm
+    params:
+      mu:    {mode: free, init: [0.05, -0.1]}
+      sigma: {mode: free, init: [0.12, 0.3], constraint: increasing}
+  duration:
+    family: negbin
+    r: [3, 3]
+    params:
+      rate: {mode: free, init_mean_sojourn_steps: [100, 40]}
+  transition:
+    mode: jump
+    order: 1
+
+estimation:
+  method: map
+  restarts: 3
+  max_iter: 400
+  init: [rollvol_kmeans, lattice_jitter]
+  device: auto
+
+forecast:
+  horizon: 10
+  n_sim: 1000
+  quantiles: [0.05, 0.5, 0.95]
+
+evaluation:
+  metrics: [log_score, bic, icl]
+  backtest:
+    scheme: expanding
+    initial_train_steps: 500
+    refit_every_steps: 60
+    horizons: [1, 5]
+
+output:
+  write: [posterior, forecast, backtest, report]

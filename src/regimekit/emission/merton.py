@@ -24,7 +24,6 @@ import numpy as np
 from hsmmkit.model.dists import normal_logpdf
 from hsmmkit.model.emission.base import BaseEmission, Support
 from hsmmkit.model.params.spec import ParamSpec
-from hsmmkit.plugins import register
 from hsmmkit.utils.errors import ConfigError
 
 from regimekit.emission._params import col, spec_from_cfg
@@ -44,7 +43,6 @@ _PARAMS: tuple[tuple[str, str, float], ...] = (
 )
 
 
-@register("emission", "merton")
 @dataclass(frozen=True)
 class MertonFamily(BaseEmission):
     """Per-state Merton jump-diffusion log-return emission (`M` independent series)."""
