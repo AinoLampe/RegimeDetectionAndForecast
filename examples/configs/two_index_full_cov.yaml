@@ -1,6 +1,6 @@
 # Two correlated indices (^GDAXI, ^GSPC) driven by one shared 2-regime process.
 # Each regime has its own mean vector and full covariance (gbm, covariance: full).
-schema_version: 1
+schema_version: 2
 project:
   name: two_index_full_cov
   seed: 42
@@ -8,26 +8,27 @@ project:
   log_level: INFO
 
 data:
-  primary:
+  source:
+    kind: provider
     provider: yfinance
     symbols: ["^GDAXI", "^GSPC"]   # master grid = first symbol; ^GSPC aligned by timestamp
     interval: 1d
     start: "2000-01-03"
-    end: null
+    end:
     adjusted: true
     field: close
   clock: trading
-  bars_per_day: 1
+  clock_options:
+    bars_per_day: 1
   cache:
     dir: ~/.cache/regimekit
     snapshot: latest
     max_age_days: 1
   covariates: []
   preparation:
-    returns: log
+    observation_transform: log_returns
     standardize_covariates: true
-    missing_returns: drop
-
+    missing_observations: drop
 model:
   n_states: 2
   engine: expanded
@@ -37,7 +38,7 @@ model:
     family: gbm
     covariance: full            # emission.mu (N, M) + emission.chol; no params.sigma
     params:
-      mu:   {mode: free, init: [0.0, 0.0]}
+      mu: {mode: free, init: [0.0, 0.0]}
       chol: {mode: free}        # optionally: prior: {type: lkj, eta: 2}
   duration:
     family: negbin
@@ -57,7 +58,10 @@ estimation:
   tol_f: 1.0e-9
   tol_g: 1.0e-6
   restarts: 6
-  init: [rollvol_kmeans, lattice_jitter, random]
+  init:
+  - rolling_kmeans
+  - lattice_jitter
+  - random
   use_priors: true
   std_errors: false
   device: auto
@@ -71,7 +75,7 @@ evaluation:
   metrics: [log_score, bic, regime_occupancy, regime_persistence]
   backtest:
     scheme: expanding
-    initial_train_years: 8
+    initial_train: 8
     refit_every_steps: 63
     horizons: [1, 5, 20]
     embargo_steps: 0

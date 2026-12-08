@@ -59,6 +59,7 @@ def slow(session: nox.Session) -> None:
         "-m",
         "slow",
         "--ignore=tests/integration/test_e8_t03_notebook.py",
+        "--ignore=tests/integration/test_e17_t05_tutorial.py",
         env=env,
         external=True,
     )
@@ -66,7 +67,7 @@ def slow(session: nox.Session) -> None:
 
 @nox.session
 def examples(session: nox.Session) -> None:
-    """Execute the tutorial notebook offline on synthetic data (a few minutes)."""
+    """Execute the tutorial notebook and the finance tutorial script offline on synthetic data (minutes)."""
     env = dict(os.environ, **_ENV)
     session.run(
         "uv",
@@ -75,9 +76,16 @@ def examples(session: nox.Session) -> None:
         "-m",
         "slow",
         "tests/integration/test_e8_t03_notebook.py",
+        "tests/integration/test_e17_t05_tutorial.py",
         env=env,
         external=True,
     )
+
+
+@nox.session
+def install_smoke(session: nox.Session) -> None:
+    """Build the wheel, install it with `hsmmkit` from PyPI into a fresh venv and check it (needs network)."""
+    session.run("uv", "run", "python", "scripts/install_smoke.py", external=True)
 
 
 @nox.session

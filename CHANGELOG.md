@@ -5,6 +5,51 @@ Release notes are collected from `changelog.d/` fragments by [towncrier](https:/
 
 <!-- towncrier release notes start -->
 
+## 0.5.0 (2026-12-08)
+
+`regimekit` 0.5.0 is the finance application on top of `hsmmkit` 0.5 (`hsmmkit>=0.5,<0.6`); see the
+[migration guide](docs/migration-0.2-to-0.5.md). Entries E10-T01 to E10-T07b below describe the decoupling steps
+in the intermediate layout (`regimekit.finance.*`, core packages inside this repository); E10-T09 then moved the
+core to `hsmmkit` and flattened `regimekit.finance.*` into `regimekit.*`, so read their module paths with that in
+mind. Results are unchanged: the v0.2.0 golden values hold bitwise.
+
+### Features
+
+- E16-T06: `regimekit` is now an entry-point plug-in of `hsmmkit`: its clock, transform, source, emissions (`gbm`, `ou`, `merton`), init alias and metrics are declared in the `hsmmkit.<kind>` groups of `pyproject.toml` (lazy discovery, `import regimekit` registers nothing; `regimekit._register` is removed). New presets `finance/dax_3state_gbm_nb` and `finance/two_regime_sanity` (synthetic data) are listed by `hsmmkit presets list`.
+- E11-T07: Two finance emission families: `ou` (Ornstein–Uhlenbeck levels with the exact discretization, own lag from the preparer) and `merton` (jump-diffusion as a truncated Poisson mixture; `lam = 0` equals `gbm`; the truncated tail mass is reported in the fit diagnostics). See `docs/guide/families_finance.md`.
+- E11-T09: `gbm` accepts `covariance: full`: one shared regime process for several correlated primary series (`emission.mu (N, M)` + `emission.chol`). The quality report counts rows masked as a whole by the joint block and warns above 5 %. New example `examples/configs/two_index_full_cov.yaml`.
+
+### Documentation
+
+- E17-T05: Finance documentation for 0.5.0: "What regimekit adds to hsmmkit", the migration guide from 0.1.x / 0.2.x (`docs/migration-0.2-to-0.5.md`: every schema 1 -> 2 rule and the bundle version 1 -> 2 path), the install page for PyPI, the executable tutorial `docs/tutorials/dax_regimes.py` (finance presets, fit, decode, fan chart, `compare --grid`, online stream with an alert, `regime_long_flat` backtest, two correlated indices; run offline in CI), the example configurations in schema version 2, and the install smoke test (`nox -s install_smoke`, also run when a release is built). The `finance/dax_3state_gbm_nb` preset reads distinct covariate columns (`vix`, `spread`) and declares them for the csv source.
+
+### Removals
+
+- E10-T02b: Split the configuration into a neutral `ProjectConfig` and a finance `FinanceConfig` (schema version 2); version-1 configurations migrate automatically. The `profile` key and finance fields leave the core schema.
+  `ModelStore.load(path, config_cls)` and `load_config(path, config_cls)` take the configuration class (`FinanceConfig` for the finance application); the default is the neutral `ProjectConfig`.
+- E10-T09: `regimekit` is now a pure finance application on top of `hsmmkit` (`hsmmkit>=0.5,<0.6`). The core packages
+  (`regimekit.model`, `engine`, `estimation`, `inference`, `evaluation`, `data`, `persistence`, `utils`, `plugins`,
+  `statespace`, `testing`, the core config, CLI and `Project`) are removed and imported from `hsmmkit` instead;
+  `regimekit.finance.*` is flattened into `regimekit.*` (`regimekit.providers`, `regimekit.cache`, `regimekit.clocks`,
+  `regimekit.config`, `regimekit.project`, `regimekit.cli`, ...) without a compatibility shim. Configurations
+  (schema 1 and 2) and `.rkmodel` bundles (0.1.x / 0.2.x, bundle version 1 and 2) load unchanged; the `regimekit`
+  console script is unchanged, `regimekit-core` is replaced by `hsmmkit`. `RegimekitError` is an alias of
+  `hsmmkit.HsmmkitError`. The `mcmc` extra is gone (use `hsmmkit[bayes]`). `prepared.parquet` files written by
+  0.2.x carry the old metadata key and must be re-created with `regimekit fetch`.
+
+### Miscellaneous
+
+- E10-T01: The v0.2.0 golden values were regenerated on the GitHub runner (owner-approved 2026-12-08) after the runner pool changed; the golden CPU pin now also disables numpy's X86_V4 dispatch group, so Intel and AMD runners agree.
+- E10-T01b: Compute the v0.2.0 golden values with the CPU instruction set capped (AVX2+FMA3) so they are reproducible across machines; the golden test now runs the pipeline in a pinned subprocess.
+- E10-T02a: Add `regimekit.plugins`: typed component registries for emission, duration, metric, init and covariate-forecaster names (no behaviour change).
+- E10-T03: Make clocks pluggable: the core knows `steps` and `calendar`, the trading-day clock (and the literal 252) moved to the finance package; `future_grid` and `days_to_steps` dispatch through the clock registry; add the clock contract suite.
+- E10-T04a: `ObservationSet` is now domain-neutral (`series_names`, `values`, `source`, `meta`, optional `times` and `sequence_ids`; `CovariateSeries.provider` is `source`). New sources `numpy`, `pandas`, `csv` and `parquet` (`regimekit.data.sources`, `load_data`), time-less data under the `steps` clock, and the `source_contract` suite. Finance code reads the old names through `regimekit.finance.views.price_view`.
+- E10-T04b: New `xarray` source (lazy import), the finance `provider` source kind (`regimekit.finance.providers.source`), and `regimekit.data.provenance` hashes. The parquet cache moved from `regimekit.data.cache` to `regimekit.finance.cache`; `make_provider` moved to `regimekit.finance.providers.source`. `xarray` is a dev dependency (contract tests).
+- E10-T05: The `Preparer` is domain-neutral: observation transforms are a registry (`identity`, `diff` in the core; `log_returns` moved to `regimekit.finance.transforms`), `missing_observations` gained `mask`, supports (`real`, `count`, `binary`, `categorical`) are validated, `standardize_observations` and `PrepStats.obs_mean` / `obs_std` were added, and time-less data is prepared by step index. The data-quality report is split: generic checks in `regimekit.data.quality`, finance checks in `regimekit.finance.quality`. `Grid.prices` is `Grid.values`; error paths say `data.preparation.missing_observations`.
+- E10-T06: New core emission `gaussian` (diagonal covariance, `scale_by_dt`, `ito_correction`, parameters `emission.mean` / `emission.scale`). `gbm` is now the finance alias `regimekit.finance.emission.gbm.GBMFamily` with unchanged parameter and config names; the MS-GARCH spike moved to `regimekit.finance.emission`. `student_t` no longer scales by `dt` unless `scale_by_dt: true` (finance configurations migrated from version 1 set it). New config keys `model.emission.ito_correction`, `covariance` and the covariate keys `mean` / `log_scale`.
+- E10-T07a: `rollvol_kmeans` is `rolling_kmeans` (the old name stays a finance alias; the restarts column `init_strategy` is `init_method`). `run_backtest(cfg, data_loader, seed, hooks)` with the `OriginHook` protocol; `BacktestResult.strategy` is `extras["strategy"]`; strategies, strategy metrics and the strategy report section moved to `regimekit.finance` (`StrategyHook`, `strategy_frame`). Metrics declare their ranking direction (`better`). Bundle version 2: `provenance.json`, `extensions/<name>.json`, `package`/`extensions` in the manifest, no `profile`; version-1 bundles still load. `write_simulation(values=...)`; the `Preparer` and everything else is unchanged.
+- E10-T07b: The CLI is an app factory (`regimekit.cli.app.build_app`): the core ships `regimekit-core` (no `fetch`), the finance app `regimekit` (`regimekit.finance.cli`) adds `fetch` and maps `ProviderError` to exit code 5 (`regimekit.cli.app.EXIT_CODES`, `register_exit_code`). `regimekit.project.Project` is domain-neutral (`load_data`); `regimekit.finance.project.FinanceProject` adds `fetch`, the strategy hook and the bundle extension; `regimekit.Project` stays the finance facade. `ProviderError` moved to `regimekit.finance.errors` and subclasses `DataError`. `SimResult.returns`, `ForecastPaths.returns` and `SimulationOutput.returns` are `values`. Both neutral-name allow-lists are gone.
+
 ## 0.2.0 (2026-11-01)
 
 ### Features

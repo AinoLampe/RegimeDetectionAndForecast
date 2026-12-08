@@ -1,6 +1,8 @@
 # Examples and tutorial
 
-`examples/` holds three ready-to-use configurations and a tutorial notebook.
+`examples/` holds three ready-to-use configurations (schema version 2; schema 1 files still load, see the
+[migration guide](../migration-0.2-to-0.5.md)) and a tutorial notebook. The executable, asserted script tutorial
+built from the finance presets is [DAX regimes](../tutorials/dax_regimes.md).
 
 | File | What it is |
 |---|---|

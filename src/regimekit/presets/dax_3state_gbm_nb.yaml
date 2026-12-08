@@ -17,16 +17,16 @@ data:
   clock: trading
   covariates:
     - name: log_vix
-      source: {kind: csv, path: data/SYNTH_VIX.csv, time_column: time}
-      column: value
+      source: {kind: csv, path: data/SYNTH_VIX.csv, observation_columns: [vix], time_column: time}
+      column: vix
       transform: [log]
       lag: 1
       missing: ffill
       max_staleness: 5
       use_in: [transition, duration]
     - name: term_spread
-      source: {kind: csv, path: data/SYNTH_SPREAD.csv, time_column: time}
-      column: value
+      source: {kind: csv, path: data/SYNTH_SPREAD.csv, observation_columns: [spread], time_column: time}
+      column: spread
       transform: []
       lag: 1
       missing: ffill
