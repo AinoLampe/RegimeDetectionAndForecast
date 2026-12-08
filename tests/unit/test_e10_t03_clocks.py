@@ -105,10 +105,14 @@ def test_e10_t03_core_registry_without_the_finance_package_rejects_the_trading_c
 ) -> None:
     """AC3: with `trading` unregistered, `data.clock: trading` is `ConfigError(data.clock)`.
 
-    The `HSMM_CORE_ONLY` finder cannot show this before E10-T07b (`regimekit` still imports the finance
-    package at import time), so the finance entry is removed from the registry here.
+    The finance entry (a plug-in entry point since E16-T06) is removed from the registry here; the same
+    outcome without `regimekit` installed is `tests/integration/test_e16_t06_discovery.py`.
     """
+    REGISTRY.get(
+        "clock", "trading"
+    )  # discover and load the plug-in first so that both records can be removed
     monkeypatch.delitem(REGISTRY._entries["clock"], "trading")
+    monkeypatch.delitem(REGISTRY._plugins["clock"], "trading")
     with pytest.raises(ConfigError) as err:
         parse_project_config(_core_with_clock("trading"))
     assert err.value.path == "data.clock"

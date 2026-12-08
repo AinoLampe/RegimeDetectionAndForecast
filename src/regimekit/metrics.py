@@ -73,4 +73,4 @@ SHARPE = FunctionMetric("sharpe", frozenset({"strategy"}), sharpe, better="highe
 MAX_DRAWDOWN = FunctionMetric("max_drawdown", frozenset({"strategy"}), max_drawdown, better="lower")
 TURNOVER = FunctionMetric("turnover", frozenset({"strategy"}), turnover)
 HIT_RATE = FunctionMetric("hit_rate", frozenset({"strategy"}), hit_rate, better="higher")
-"""The finance metrics as registry objects (entry points `hsmmkit.metric`, e.g. `regimekit.metrics:SHARPE`)."""
+"""The finance metrics as registry objects (entry points `hsmmkit.metric`, `regimekit.metrics:SHARPE`...)."""

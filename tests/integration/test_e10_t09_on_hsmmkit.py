@@ -68,7 +68,7 @@ def test_e10_t09_components_are_discovered_with_provenance_regimekit() -> None:
         ("emission", "gbm"),
         ("transform", "log_returns"),
     ]:
-        assert REGISTRY.is_registered(kind, name), (kind, name)  # type: ignore[arg-type]
+        assert REGISTRY.has(kind, name), (kind, name)  # type: ignore[arg-type]
 
 
 def test_e10_t09_the_application_surface() -> None:
