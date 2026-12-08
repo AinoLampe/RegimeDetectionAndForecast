@@ -34,5 +34,5 @@ Things to know when you adapt it:
   tutorial draws `regimes.probabilities` instead.
 
 ```python
---8<-- "docs/tutorials/dax_regimes.py"
+--8 < --"docs/tutorials/dax_regimes.py"
 ```

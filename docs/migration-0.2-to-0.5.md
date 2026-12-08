@@ -68,10 +68,10 @@ To upgrade a bundle in place, load it and save it again:
 ```python
 from regimekit import Project
 
-project = Project.from_yaml("config.yaml")   # the configuration the model was fitted with
-data = project.fetch()                        # the dataset is stored in the bundle with the model
+project = Project.from_yaml("config.yaml")  # the configuration the model was fitted with
+data = project.fetch()  # the dataset is stored in the bundle with the model
 fit = Project.load("runs/old_model.rkmodel")
-project.save(fit, "runs/old_model_v2.rkmodel", data)   # writes bundle version 2 with this configuration
+project.save(fit, "runs/old_model_v2.rkmodel", data)  # writes bundle version 2 with this configuration
 ```
 
 `prepared.parquet` files written by 0.2.x carry the old metadata key and must be re-created with `regimekit fetch`
