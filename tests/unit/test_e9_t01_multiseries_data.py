@@ -8,16 +8,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from hsmmkit.config.migrate import migrate
+from hsmmkit.config.schema import EmissionCfg, ProjectConfig
+from hsmmkit.config.yaml_io import dump_resolved, export_json_schema, load_config
+from hsmmkit.data.calendar import build_grid
+from hsmmkit.data.contracts import ObservationSet
+from hsmmkit.data.prepare import Preparer
+from hsmmkit.utils.errors import DataError
 from ruamel.yaml import YAML
 
-from regimekit.config.migrate import migrate
-from regimekit.config.schema import EmissionCfg, ProjectConfig
-from regimekit.config.yaml_io import dump_resolved, export_json_schema, load_config
-from regimekit.data.calendar import build_grid
-from regimekit.data.contracts import ObservationSet
-from regimekit.data.prepare import Preparer
-from regimekit.finance import FinanceConfig, FinanceDataSection
-from regimekit.utils.errors import DataError
+from regimekit import FinanceConfig, FinanceDataSection
 from tests.helpers.two_series import APPENDIX_A
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

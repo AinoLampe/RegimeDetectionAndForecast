@@ -6,13 +6,13 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.model.emission.gaussian import _broadcast_per_state, _prior_from_cfg
+from hsmmkit.model.params import ParamManager
+from hsmmkit.utils.errors import ConfigError
 from hypothesis import given
 from hypothesis import strategies as st
 
-from regimekit.finance.emission.gbm import GBMFamily
-from regimekit.model.emission.gaussian import _broadcast_per_state, _prior_from_cfg
-from regimekit.model.params import ParamManager
-from regimekit.utils.errors import ConfigError
+from regimekit.emission.gbm import GBMFamily
 
 pytestmark = pytest.mark.finance
 
@@ -68,7 +68,7 @@ def test_e3_t01_log_prob_finite_and_matches_formula(mu: float, sigma: float, dt_
 
 
 def _emission_cfg_module():  # noqa: ANN202
-    from regimekit.config import schema
+    from hsmmkit.config import schema
 
     return schema
 

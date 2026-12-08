@@ -9,15 +9,15 @@ import jax
 import numpy as np
 import pandas as pd
 import pytest
+from hsmmkit.config.schema import ProjectConfig
+from hsmmkit.data.contracts import CovariateSeries, ObservationSet
+from hsmmkit.data.prepare import Preparer
+from hsmmkit.engine import expanded_hmm
+from hsmmkit.estimation import objective
+from hsmmkit.evaluation import backtest
+from hsmmkit.evaluation.backtest import run_backtest, schedule_folds
+from hsmmkit.utils.errors import ConfigError
 
-from regimekit.config.schema import ProjectConfig
-from regimekit.data.contracts import CovariateSeries, ObservationSet
-from regimekit.data.prepare import Preparer
-from regimekit.engine import expanded_hmm
-from regimekit.estimation import objective
-from regimekit.evaluation import backtest
-from regimekit.evaluation.backtest import run_backtest, schedule_folds
-from regimekit.utils.errors import ConfigError
 from tests.helpers import backtest_fixtures as bf
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

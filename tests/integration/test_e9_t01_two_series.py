@@ -7,17 +7,17 @@ import dataclasses
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.config.schema import EstimationSection
+from hsmmkit.data.contracts import PreparedDataset
+from hsmmkit.estimation.map import fit
+from hsmmkit.inference.simulate import simulate_dataset
+from hsmmkit.model.build import build_model_spec
+from hsmmkit.model.emission.product import ProductEmission
+from hsmmkit.model.params import ParamManager
+from hsmmkit.model.spec import ModelSpec
+from hsmmkit.statespace.builders import build_expanded
+from hsmmkit.utils.rng import key_for
 
-from regimekit.config.schema import EstimationSection
-from regimekit.data.contracts import PreparedDataset
-from regimekit.estimation.map import fit
-from regimekit.inference.simulate import simulate_dataset
-from regimekit.model.build import build_model_spec
-from regimekit.model.emission.product import ProductEmission
-from regimekit.model.params import ParamManager
-from regimekit.model.spec import ModelSpec
-from regimekit.statespace.builders import build_expanded
-from regimekit.utils.rng import key_for
 from tests.helpers.engine_fixtures import DT, make_dataset
 from tests.helpers.two_series import MEAN_SOJOURN_DAYS, MU_STAR, SIGMA_STAR, two_series_config
 

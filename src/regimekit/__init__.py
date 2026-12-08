@@ -1,24 +1,40 @@
-"""regimekit: JAX-based hidden semi-Markov models for market-regime detection and forecasting."""
+"""regimekit: market-regime detection and forecasting, the finance application on top of `hsmmkit`."""
 
-import importlib
 from importlib.metadata import version as _version
 
-from regimekit.utils.jax_setup import setup as _setup
+from regimekit import _register as _register  # registers the finance components in the hsmmkit registries
+from regimekit.cache import Cache, SnapshotPolicy
+from regimekit.config import FinanceConfig, FinanceDataSection, PriceSource
+from regimekit.errors import ProviderError, RegimekitError
+from regimekit.persistence import extension_payloads
+from regimekit.project import FinanceProject
+from regimekit.project import FinanceProject as Project
+from regimekit.providers import get_provider
+from regimekit.providers.source import FetchContext, make_provider
+from regimekit.quality import DataQualityReport, build_quality_report
+from regimekit.report import strategy_section
+from regimekit.strategies import StrategyHook, make_strategy
 
 __version__ = _version("regimekit")
 
-_setup()
-
-__all__ = ["Project", "__version__"]
-
-_FACADE = "regimekit.finance.project"  # the application package that provides `Project`
-
-
-def __getattr__(name: str) -> object:
-    """`regimekit.Project` is the finance facade (`FinanceProject`), imported on first use (0.2.x API).
-
-    The core never imports the application package statically; the facade is looked up by name.
-    """
-    if name == "Project":
-        return importlib.import_module(_FACADE).FinanceProject
-    raise AttributeError(f"module 'regimekit' has no attribute {name!r}")
+__all__ = [
+    "Cache",
+    "DataQualityReport",
+    "FetchContext",
+    "FinanceConfig",
+    "FinanceDataSection",
+    "FinanceProject",
+    "PriceSource",
+    "Project",
+    "ProviderError",
+    "RegimekitError",
+    "SnapshotPolicy",
+    "StrategyHook",
+    "__version__",
+    "build_quality_report",
+    "extension_payloads",
+    "get_provider",
+    "make_provider",
+    "make_strategy",
+    "strategy_section",
+]

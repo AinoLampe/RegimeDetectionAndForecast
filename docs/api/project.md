@@ -5,11 +5,12 @@
       show_root_heading: true
       heading_level: 3
 
-::: regimekit.cli.app
+::: regimekit.cli
+    options:
+      show_root_heading: true
+      heading_level: 3
 
-::: regimekit.finance.cli
-
-::: regimekit.finance.project
+::: regimekit.errors
     options:
       show_root_heading: true
       heading_level: 3

@@ -8,15 +8,14 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
-
-from regimekit.data.contracts import (
+from hsmmkit.data.contracts import (
     BoundaryConstraints,
     CovariateSeries,
     ObservationSet,
     PreparedDataset,
     PrepStats,
 )
-from regimekit.utils.errors import DataError
+from hsmmkit.utils.errors import DataError
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 

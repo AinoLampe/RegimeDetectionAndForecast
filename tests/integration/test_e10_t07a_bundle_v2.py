@@ -9,15 +9,15 @@ from pathlib import Path
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.data.prepare import Preparer
+from hsmmkit.engine.expanded_hmm import ExpandedHMMEngine
+from hsmmkit.estimation.objective import canonical_data
+from hsmmkit.model.build import build_model_spec
+from hsmmkit.persistence.store import BUNDLE_VERSION, FILES, ModelStore
+from hsmmkit.statespace.builders import build_expanded
+from hsmmkit.utils.errors import PersistenceError
 
-from regimekit.data.prepare import Preparer
-from regimekit.engine.expanded_hmm import ExpandedHMMEngine
-from regimekit.estimation.objective import canonical_data
-from regimekit.finance import FinanceConfig, extension_payloads
-from regimekit.model.build import build_model_spec
-from regimekit.persistence.store import BUNDLE_VERSION, FILES, ModelStore
-from regimekit.statespace.builders import build_expanded
-from regimekit.utils.errors import PersistenceError
+from regimekit import FinanceConfig, extension_payloads
 from tests.helpers import backtest_fixtures as bf
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
@@ -64,7 +64,7 @@ def test_e10_t07a_saving_the_v1_bundle_again_writes_v2_with_the_finance_extensio
     out = ModelStore.save(fit, tmp_path / "again.rkmodel", cfg, data, extensions=extension_payloads(cfg))
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["bundle_version"] == BUNDLE_VERSION == 2
-    assert manifest["package"] == "regimekit"
+    assert manifest["package"] == "hsmmkit"  # the library writes its own name; the extension is regimekit
     assert set(manifest["extensions"]) == {"regimekit"}
     assert "profile" not in manifest
     assert sorted(p.name for p in out.iterdir() if p.is_file()) == sorted(FILES)
@@ -79,11 +79,11 @@ def test_e10_t07a_saving_the_v1_bundle_again_writes_v2_with_the_finance_extensio
 
 
 def test_e10_t07a_load_extensions_of_a_v1_bundle_gives_the_snapshot_metadata() -> None:
-    """A version-1 bundle's `snapshots.json` is the `regimekit` extension payload."""
+    """A version-1 bundle's `snapshots.json` is returned under the library's own name (`hsmmkit`)."""
     payload = ModelStore.load_extensions(FIXTURE / "v0_2_0.rkmodel")
-    assert set(payload) == {"regimekit"}
-    assert "snapshot_ids" in payload["regimekit"]
-    assert payload["regimekit"]["primary"]["provider"] == "csv"
+    assert set(payload) == {"hsmmkit"}
+    assert "snapshot_ids" in payload["hsmmkit"]
+    assert payload["hsmmkit"]["primary"]["provider"] == "csv"
 
 
 def test_e10_t07a_a_missing_extension_package_is_a_persistence_error_naming_it(tmp_path: Path) -> None:
@@ -101,8 +101,9 @@ def test_e10_t07a_a_missing_extension_package_is_a_persistence_error_naming_it(t
 
 
 def test_e10_t07a_the_suffix_is_a_store_option() -> None:
-    """`ModelStore(suffix=".hsmm")` names bundle directories with its suffix; the default is `.rkmodel`."""
-    assert ModelStore().bundle_path("runs", "m").name == "m.rkmodel"
+    """`ModelStore(suffix=".hsmm")` names bundle directories with its suffix (library default `.hsmm`)."""
+    assert ModelStore().bundle_path("runs", "m").name == "m.hsmm"
+    assert ModelStore(suffix=".rkmodel").bundle_path("runs", "m").name == "m.rkmodel"
     assert ModelStore(suffix=".hsmm").bundle_path("runs", "m") == Path("runs") / "m.hsmm"
 
 

@@ -7,12 +7,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from hsmmkit.data.prepare import Preparer
+from hsmmkit.evaluation.backtest import run_backtest, schedule_folds
+from hsmmkit.evaluation.metrics.registry import resolve
 
-from regimekit.data.prepare import Preparer
-from regimekit.evaluation.backtest import run_backtest, schedule_folds
-from regimekit.evaluation.metrics.registry import resolve
-from regimekit.finance.config import StrategyCfg
-from regimekit.finance.strategies import StrategyHook, make_strategy
+from regimekit.config import StrategyCfg
+from regimekit.strategies import StrategyHook, make_strategy
 from tests.helpers import backtest_fixtures as bf
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

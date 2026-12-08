@@ -17,7 +17,7 @@ from types import ModuleType
 
 os.environ.setdefault("REGIMEKIT_TYPECHECK", "1")
 
-BLOCKED_ROOTS = ("regimekit.finance", "yfinance", "fredapi", "pandas_datareader", "curl_cffi")
+BLOCKED_ROOTS = ("regimekit", "yfinance", "fredapi", "pandas_datareader", "curl_cffi")
 
 
 class CoreOnlyFinder(importlib.abc.MetaPathFinder):

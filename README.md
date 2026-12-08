@@ -1,9 +1,17 @@
 # regimekit
 
-JAX-based Hidden Semi-Markov Model framework for market-regime detection and probabilistic return
-forecasting.
+Market-regime detection and probabilistic return forecasting: the finance application built on
+[`hsmmkit`](https://pypi.org/project/hsmmkit/), a domain-neutral JAX library for hidden semi-Markov models.
 
-Built ticket by ticket from the specification in `spec/`. See `CLAUDE.md` and
-`spec/tickets/00-OVERVIEW-build-order-and-conventions.md` for the build plan and conventions.
+`regimekit` adds what is specific to markets: the `trading` clock, the log-returns transform, market-data providers
+(Yahoo!, Stooq, FRED, CBOE, Tiingo, local csv) with a parquet cache and snapshot replay, the GBM emission, trading
+strategies and finance metrics, and the `fetch` command. Models, engines, estimators, inference, evaluation and
+the model bundle come from `hsmmkit`.
 
-Status: pre-0.1.0, under active development.
+```console
+$ uv add regimekit            # pulls hsmmkit>=0.5,<0.6
+$ regimekit validate-config config.yaml
+$ regimekit fetch config.yaml && regimekit fit config.yaml
+```
+
+See `CLAUDE.md` for the working rules of this repository and `docs/` for the finance guide.

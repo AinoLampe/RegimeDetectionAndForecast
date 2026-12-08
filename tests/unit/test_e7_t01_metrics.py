@@ -9,23 +9,23 @@ from pathlib import Path
 import jax.numpy as jnp
 import numpy as np
 import pytest
-from scipy import stats
-
-from regimekit.config.schema import CovariateForecasterCfg, ForecastSection
-from regimekit.config.yaml_io import load_config
-from regimekit.evaluation.metrics.labels import balanced_accuracy_matched
-from regimekit.evaluation.metrics.predictive import (
+from hsmmkit.config.schema import CovariateForecasterCfg, ForecastSection
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.evaluation.metrics.labels import balanced_accuracy_matched
+from hsmmkit.evaluation.metrics.predictive import (
     crps_from_samples,
     kde_log_density,
     one_step_mixture_weights,
 )
-from regimekit.evaluation.metrics.registry import FunctionMetric, available, register, resolve
-from regimekit.finance import FinanceConfig
-from regimekit.finance.clocks import TRADING_DAYS_PER_YEAR
-from regimekit.inference.decode import decode
-from regimekit.inference.forecast import MonteCarloForecaster
-from regimekit.inference.results import ForecastResult
-from regimekit.utils.errors import ConfigError
+from hsmmkit.evaluation.metrics.registry import FunctionMetric, available, register, resolve
+from hsmmkit.inference.decode import decode
+from hsmmkit.inference.forecast import MonteCarloForecaster
+from hsmmkit.inference.results import ForecastResult
+from hsmmkit.utils.errors import ConfigError
+from scipy import stats
+
+from regimekit import FinanceConfig
+from regimekit.clocks import TRADING_DAYS_PER_YEAR
 from tests.helpers.forecast_fixtures import fit_of
 from tests.helpers.objective_fixtures import make_case
 
@@ -178,7 +178,7 @@ def test_e7_t01_register_rejects_duplicates_unless_replacing() -> None:
 
 def test_e7_t01_strategy_metrics_declare_their_need_and_refuse_to_run() -> None:
     """`sharpe`/`max_drawdown` resolve (Appendix A), declare `strategy` and refuse to run without a trace."""
-    import regimekit.finance  # noqa: F401  (registers the finance metrics)
+    import regimekit  # noqa: F401  (registers the finance metrics)
 
     for name in ("sharpe", "max_drawdown"):
         m = metric(name)
@@ -203,14 +203,13 @@ def test_e7_t01_balanced_accuracy_is_invariant_to_label_permutation() -> None:
 
 
 def test_e7_t01_balanced_accuracy_hand_checked_values_and_limits() -> None:
-    """Perfect up to relabelling = 1; a hand-worked imbalanced case; >6 classes / bad lengths raise."""
+    """Perfect up to relabelling = 1; a hand-worked imbalanced case; >6 classes work; bad lengths raise."""
     labels = np.asarray([0, 0, 0, 0, 1, 1])
     assert balanced_accuracy_matched(1 - labels, labels) == 1.0
     # predicted: 3 of 4 class-0 correct, 1 of 2 class-1 correct -> (0.75 + 0.5) / 2 under the identity match
     pred = np.asarray([0, 0, 0, 1, 1, 0])
     assert balanced_accuracy_matched(pred, labels) == pytest.approx(0.625)
-    with pytest.raises(ConfigError):
-        balanced_accuracy_matched(np.arange(7), np.arange(7))
+    assert balanced_accuracy_matched(np.arange(7), np.arange(7)[::-1]) == 1.0  # Hungarian, no cap
     with pytest.raises(ConfigError):
         balanced_accuracy_matched(labels, labels[:-1])
 
@@ -337,7 +336,7 @@ def test_e7_t01_log_score_mixture_is_horizon_one_only() -> None:
 def test_e7_t01_custom_registration_before_builtin_loading_does_not_clash() -> None:
     """In a fresh interpreter, replacing a builtin before any `resolve` still works and sticks."""
     code = (
-        "from regimekit.evaluation.metrics.registry import FunctionMetric, register, resolve\n"
+        "from hsmmkit.evaluation.metrics.registry import FunctionMetric, register, resolve\n"
         "register(FunctionMetric('mae', frozenset({'forecast'}), lambda **_: 7.0), replace=True)\n"
         "assert resolve(['mae', 'crps'])[0]() == 7.0\n"
         "try:\n"

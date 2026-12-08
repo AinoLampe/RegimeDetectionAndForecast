@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from hsmmkit.inference.covariate_forecasters import make_forecaster
 
-from regimekit.inference.covariate_forecasters import make_forecaster
 from tests.helpers.forecast_fixtures import fit_of, forecast_cfg, forecaster_for, with_named_covariate
 from tests.helpers.objective_fixtures import make_case
 

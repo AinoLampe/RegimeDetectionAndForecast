@@ -6,15 +6,15 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.inference.covariate_forecasters import ColumnMap
+from hsmmkit.inference.forecast import forecast_paths, forecast_paths_explicit
+from hsmmkit.model.spec import ModelSpec
+from hsmmkit.statespace.builders import build_explicit
+from hsmmkit.utils.clock import future_grid
+from hsmmkit.utils.errors import ConfigError
+from hsmmkit.utils.rng import FORECAST_ORIGIN, FORECAST_PATHS, PURPOSE_FORECAST, key_for
 
-from regimekit.finance.clocks import TRADING_DAYS_PER_YEAR
-from regimekit.inference.covariate_forecasters import ColumnMap
-from regimekit.inference.forecast import forecast_paths, forecast_paths_explicit
-from regimekit.model.spec import ModelSpec
-from regimekit.statespace.builders import build_explicit
-from regimekit.utils.clock import future_grid
-from regimekit.utils.errors import ConfigError
-from regimekit.utils.rng import FORECAST_ORIGIN, FORECAST_PATHS, PURPOSE_FORECAST, key_for
+from regimekit.clocks import TRADING_DAYS_PER_YEAR
 from tests.helpers.objective_fixtures import Case, make_case
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

@@ -6,21 +6,21 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.model.duration.base import broadcast_per_state, prior_from_cfg
+from hsmmkit.model.duration.geometric import GeometricDuration
+from hsmmkit.model.duration.negbin import NegBinDuration
+from hsmmkit.model.params import ParamManager
+from hsmmkit.utils.errors import ConfigError
 from hypothesis import given
 from hypothesis import strategies as st
 
-from regimekit.finance.config import FinanceDurationCfg, FinanceParamCfg
-from regimekit.model.duration.base import broadcast_per_state, prior_from_cfg
-from regimekit.model.duration.geometric import GeometricDuration
-from regimekit.model.duration.negbin import NegBinDuration
-from regimekit.model.params import ParamManager
-from regimekit.utils.errors import ConfigError
+from regimekit.config import FinanceDurationCfg, FinanceParamCfg
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
 
 def _cfg_module():  # noqa: ANN202
-    from regimekit.config import schema
+    from hsmmkit.config import schema
 
     return schema
 

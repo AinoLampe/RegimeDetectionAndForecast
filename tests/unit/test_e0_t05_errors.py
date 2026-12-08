@@ -1,16 +1,15 @@
 """E0-T05 AC3: error hierarchy, `path=` message prefixing, and `EXIT_CODES`."""
 
 import pytest
-
-from regimekit.cli.app import EXIT_CODES, exit_code_of
-from regimekit.finance.errors import ProviderError
-from regimekit.utils.errors import (
+from hsmmkit.cli.app import EXIT_CODES, exit_code_of
+from hsmmkit.utils.errors import (
     ConfigError,
     DataError,
     NumericalError,
     PersistenceError,
-    RegimekitError,
 )
+
+from regimekit.errors import ProviderError, RegimekitError
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
@@ -44,8 +43,16 @@ def test_e0_t05_exit_codes_complete() -> None:
 
 def test_e0_t05_provider_error_is_a_data_error_with_exit_code_5_in_the_finance_cli() -> None:
     """`ProviderError` subclasses `DataError`; the finance CLI maps it to 5, the most specific class wins."""
-    import regimekit.finance.cli  # noqa: F401  (registers `ProviderError -> 5`)
+    import regimekit.cli  # noqa: F401  (registers `ProviderError -> 5`)
 
     assert issubclass(ProviderError, DataError)
     assert exit_code_of(ProviderError("x")) == 5
     assert exit_code_of(DataError("x")) == 3
+
+
+def test_e10_t09_regimekit_error_is_the_hsmmkit_base_error() -> None:
+    """`RegimekitError` (0.2.x name) is an alias of `HsmmkitError`: one `except` catches both packages."""
+    from hsmmkit.utils.errors import HsmmkitError
+
+    assert RegimekitError is HsmmkitError
+    assert issubclass(ProviderError, HsmmkitError)

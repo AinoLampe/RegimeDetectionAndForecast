@@ -1,1 +1,0 @@
-"""Metric registry and implementations."""

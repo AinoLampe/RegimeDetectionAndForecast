@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from hsmmkit.config.migrate import migrate
+from hsmmkit.utils.errors import ConfigError
 from ruamel.yaml import YAML
 
-from regimekit.config.migrate import migrate
-from regimekit.finance import FinanceConfig
-from regimekit.finance.config import migrate_1_to_2
-from regimekit.utils.errors import ConfigError
+from regimekit import FinanceConfig
+from regimekit.config import migrate_1_to_2
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
@@ -111,7 +111,7 @@ def test_e10_t02b_migrate_applies_the_registered_step_for_finance(v1: dict[str, 
 
 def test_e10_t02b_migrated_v1_files_validate(v1: dict[str, Any]) -> None:
     """Migrated v1 files validate."""
-    from regimekit.config.schema import parse_project_config
+    from hsmmkit.config.schema import parse_project_config
 
     cfg = parse_project_config(migrate(v1, FinanceConfig), FinanceConfig)
     assert cfg.data.source.option("symbols") == ["^GDAXI"]

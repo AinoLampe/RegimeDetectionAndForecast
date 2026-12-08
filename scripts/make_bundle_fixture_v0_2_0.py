@@ -17,11 +17,11 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from hsmmkit.data.prepare import Preparer
+from hsmmkit.estimation.map import fit
+from hsmmkit.model.build import build_model_spec
+from hsmmkit.persistence.store import ModelStore
 
-from regimekit.data.prepare import Preparer
-from regimekit.estimation.map import fit
-from regimekit.model.build import build_model_spec
-from regimekit.persistence.store import ModelStore
 from tests.helpers import backtest_fixtures as bf
 
 

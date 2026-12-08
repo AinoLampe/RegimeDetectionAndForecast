@@ -13,23 +13,23 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 from click.testing import Result
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.engine.expanded_hmm import ExpandedHMMEngine
+from hsmmkit.inference.covariate_forecasters import make_forecaster
+from hsmmkit.inference.forecast import MonteCarloForecaster
+from hsmmkit.inference.results import ForecastResult
+from hsmmkit.inference.simulate import segments_of
+from hsmmkit.model.build import build_model_spec
+from hsmmkit.model.params.manager import ParamManager
+from hsmmkit.persistence.results import read_forecast, read_prepared, write_forecast, write_simulation
+from hsmmkit.persistence.store import ModelStore
+from hsmmkit.project import covariate_forecaster as _covariate_forecaster
+from hsmmkit.statespace.builders import build_expanded
+from hsmmkit.utils.errors import ConfigError, PersistenceError
 from typer.testing import CliRunner
 
-from regimekit.config.yaml_io import load_config
-from regimekit.engine.expanded_hmm import ExpandedHMMEngine
-from regimekit.finance import FinanceConfig
-from regimekit.finance.cli import app
-from regimekit.inference.covariate_forecasters import make_forecaster
-from regimekit.inference.forecast import MonteCarloForecaster
-from regimekit.inference.results import ForecastResult
-from regimekit.inference.simulate import segments_of
-from regimekit.model.build import build_model_spec
-from regimekit.model.params.manager import ParamManager
-from regimekit.persistence.results import read_forecast, read_prepared, write_forecast, write_simulation
-from regimekit.persistence.store import ModelStore
-from regimekit.project import covariate_forecaster as _covariate_forecaster
-from regimekit.statespace.builders import build_expanded
-from regimekit.utils.errors import ConfigError, PersistenceError
+from regimekit import FinanceConfig
+from regimekit.cli import app
 from tests.integration.test_e2_t08_fetch import _fetch, _write_csv_project
 from tests.integration.test_e6_t02_decode import _write_model
 

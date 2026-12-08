@@ -6,11 +6,12 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  recovery-full:
+  slow:
     runs-on: ubuntu-latest
-    timeout-minutes: 480
+    timeout-minutes: 240
     env:
       REGIMEKIT_TYPECHECK: "1"
+      HSMMKIT_TYPECHECK: "1"
       JAX_PLATFORMS: cpu
       CI: "1"
     steps:
@@ -19,9 +20,4 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --all-groups
-      - run: uv run nox -s recovery
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: recovery-reports
-          path: runs/recovery/
+      - run: uv run nox -s slow

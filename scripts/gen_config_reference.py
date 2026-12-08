@@ -20,7 +20,7 @@ from typing import Any
 from pydantic import BaseModel
 from pydantic_core import PydanticUndefined
 
-from regimekit.finance import FinanceConfig
+from regimekit import FinanceConfig
 
 TOP = "(top level)"
 TARGET = Path(__file__).resolve().parents[1] / "docs" / "guide" / "config.md"

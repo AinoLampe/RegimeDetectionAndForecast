@@ -18,18 +18,17 @@ import numpy as np
 import pandas as pd
 import pytest
 from click.testing import Result
+from hsmmkit.cli.app import _selftest_lines
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.estimation import selftest as selftest_mod
+from hsmmkit.persistence.store import ModelStore
+from hsmmkit.utils.errors import ConfigError
 from typer.testing import CliRunner
 
-from regimekit import Project
-from regimekit.cli.app import _selftest_lines
-from regimekit.config.yaml_io import load_config
-from regimekit.estimation import selftest as selftest_mod
-from regimekit.finance import FinanceConfig
-from regimekit.finance import cli as app_module
-from regimekit.finance.cli import app
-from regimekit.finance.errors import ProviderError
-from regimekit.persistence.store import ModelStore
-from regimekit.utils.errors import ConfigError
+from regimekit import FinanceConfig, Project
+from regimekit import cli as app_module
+from regimekit.cli import app
+from regimekit.errors import ProviderError
 from tests.integration.test_e7_t04_cli import _project
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

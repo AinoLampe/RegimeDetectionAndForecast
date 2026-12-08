@@ -1,6 +1,6 @@
 # Model bundle
 
-A fitted model is stored as a directory `<name>.rkmodel/` by `regimekit.persistence.store.ModelStore`
+A fitted model is stored as a directory `<name>.rkmodel/` by `hsmmkit.persistence.store.ModelStore`
 (ADR-0011). `ModelStore.save(fit, path, cfg, data, extensions=...)` writes it (`ModelStore(suffix=".rkmodel")` names the directories); `ModelStore.load(path)` returns the
 `FitResult` without needing data. `decode`, `forecast` and `simulate --params model` take such a directory as
 `--model DIR`.

@@ -15,7 +15,7 @@ from typer.testing import CliRunner
 
 pytest.importorskip("yfinance")
 
-from regimekit.finance.cli import app
+from regimekit.cli import app
 
 pytestmark = pytest.mark.live
 

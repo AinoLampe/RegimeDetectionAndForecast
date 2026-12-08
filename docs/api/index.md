@@ -1,17 +1,13 @@
 # API reference
 
-The public surface is `regimekit.Project` (see the [Python API guide](../guide/project.md)); the pages below
-document the packages it is built from. Layer rule: `model`, `statespace`, `engine`, `estimation` and
-`inference` do not import the data layer except `data.contracts`, and no core package imports
-`regimekit.finance` (ADR-0012).
+The public surface is `regimekit.Project` (see the [Python API guide](../guide/project.md)), a subclass of
+`hsmmkit.Project`. Everything generic (model, engines, estimators, inference, evaluation, persistence) is the API of
+the [`hsmmkit`](https://pypi.org/project/hsmmkit/) library; the pages below document what `regimekit` adds.
+`regimekit` imports `hsmmkit` through its public API only (ADR-0014).
 
-| Page | Packages |
+| Page | Modules |
 |---|---|
-| [Project and CLI](project.md) | `regimekit.project`, `regimekit.cli` |
+| [Project and CLI](project.md) | `regimekit.project`, `regimekit.cli`, `regimekit.errors` |
 | [Configuration](config.md) | `regimekit.config` |
-| [Data](data.md) | `regimekit.data`, `regimekit.finance` |
-| [Model](model.md) | `regimekit.model`, `regimekit.statespace` |
-| [Engines and estimation](engines.md) | `regimekit.engine`, `regimekit.estimation` |
-| [Inference](inference.md) | `regimekit.inference` |
-| [Evaluation](evaluation.md) | `regimekit.evaluation` |
-| [Persistence and utilities](persistence.md) | `regimekit.persistence`, `regimekit.utils` |
+| [Data](data.md) | `regimekit.providers`, `regimekit.cache`, `regimekit.quality`, `regimekit.clocks`, `regimekit.transforms` |
+| [Evaluation](evaluation.md) | `regimekit.strategies`, `regimekit.metrics`, `regimekit.report` |

@@ -8,18 +8,18 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.config.schema import EstimationSection
+from hsmmkit.engine.expanded_hmm import ExpandedHMMEngine, _regime_log_emis
+from hsmmkit.estimation.map import fit
+from hsmmkit.model.duration.negbin import NegBinDuration
+from hsmmkit.model.params import ParamManager, ParamSpec
+from hsmmkit.model.params.priors import DirichletPrior
+from hsmmkit.model.spec import ModelSpec
+from hsmmkit.model.transition import JumpTransition
+from hsmmkit.statespace.builders import build_expanded
 
-from regimekit.config.schema import EstimationSection
-from regimekit.engine.expanded_hmm import ExpandedHMMEngine, _regime_log_emis
-from regimekit.estimation.map import fit
-from regimekit.finance.emission.gbm import GBMFamily
-from regimekit.finance.emission.msgarch import MSGARCHFamily
-from regimekit.model.duration.negbin import NegBinDuration
-from regimekit.model.params import ParamManager, ParamSpec
-from regimekit.model.params.priors import DirichletPrior
-from regimekit.model.spec import ModelSpec
-from regimekit.model.transition import JumpTransition
-from regimekit.statespace.builders import build_expanded
+from regimekit.emission.gbm import GBMFamily
+from regimekit.emission.msgarch import MSGARCHFamily
 from tests.helpers.engine_fixtures import DT, make_dataset
 from tests.reference.ref_garch import garch11_loglik, simulate_garch11
 

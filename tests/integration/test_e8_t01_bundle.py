@@ -10,24 +10,24 @@ from pathlib import Path
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.config.schema import ProjectConfig
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.data.contracts import PreparedDataset
+from hsmmkit.data.prepare import Preparer
+from hsmmkit.engine.expanded_hmm import ExpandedHMMEngine
+from hsmmkit.estimation.map import fit
+from hsmmkit.estimation.objective import canonical_data
+from hsmmkit.estimation.results import FitResult
+from hsmmkit.model.build import build_model_spec
+from hsmmkit.model.params.manager import ParamManager
+from hsmmkit.model.spec import ModelSpec
+from hsmmkit.persistence.store import BUNDLE_VERSION, FILES, U_KEY, ModelStore
+from hsmmkit.statespace.builders import build_expanded
+from hsmmkit.utils.errors import PersistenceError
 from safetensors import safe_open
 from safetensors.numpy import load_file, save_file
 
-from regimekit.config.schema import ProjectConfig
-from regimekit.config.yaml_io import load_config
-from regimekit.data.contracts import PreparedDataset
-from regimekit.data.prepare import Preparer
-from regimekit.engine.expanded_hmm import ExpandedHMMEngine
-from regimekit.estimation.map import fit
-from regimekit.estimation.objective import canonical_data
-from regimekit.estimation.results import FitResult
-from regimekit.finance import FinanceConfig
-from regimekit.model.build import build_model_spec
-from regimekit.model.params.manager import ParamManager
-from regimekit.model.spec import ModelSpec
-from regimekit.persistence.store import BUNDLE_VERSION, FILES, U_KEY, ModelStore
-from regimekit.statespace.builders import build_expanded
-from regimekit.utils.errors import PersistenceError
+from regimekit import FinanceConfig
 from tests.helpers import backtest_fixtures as bf
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
@@ -149,7 +149,7 @@ def test_e8_t01_bundle_has_all_files_with_the_documented_keys(plain: Fitted, bun
         assert key in manifest, key
     assert manifest["bundle_version"] == BUNDLE_VERSION == 2
     assert "profile" not in manifest
-    assert manifest["package"] == "regimekit"
+    assert manifest["package"] == "hsmmkit"
     assert manifest["schema_version"] == plain.cfg.schema_version
     assert manifest["seed"] == plain.cfg.project.seed
 

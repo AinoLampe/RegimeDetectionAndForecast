@@ -12,11 +12,11 @@ import time
 import jax.numpy as jnp
 import pytest
 from click.testing import Result
+from hsmmkit.estimation import selftest as selftest_mod
+from hsmmkit.estimation.recovery import RecoveryReport, run_scenario
 from typer.testing import CliRunner
 
-from regimekit.estimation import selftest as selftest_mod
-from regimekit.estimation.recovery import RecoveryReport, run_scenario
-from regimekit.finance.cli import app
+from regimekit.cli import app
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
@@ -42,7 +42,7 @@ def test_e5_t05b_selftest_exits_0_and_prints_backend_table_and_determinism(tiny:
     out = result.output
     assert "backend: jax " in out
     assert "x64 on" in out
-    assert "scenario gbm_negbin" in out
+    assert "scenario R1" in out
     assert "emission.scale[0]" in out
     assert "determinism (bitwise u over two fits): identical" in out
     assert "selftest passed" in out
@@ -89,19 +89,19 @@ def test_e5_t05b_non_reproducible_fit_exits_4(tiny: None, monkeypatch: pytest.Mo
 
 
 def test_e5_t05b_full_runs_every_scenario(tiny: None, monkeypatch: pytest.MonkeyPatch) -> None:
-    """`--full` visits all six scenarios, one seed (stubbed fit: the plumbing, not the estimator)."""
-    base = run_scenario("gbm_negbin", 0, 300, restarts=1)
+    """`--full` visits all eleven scenarios (R1..R11), one seed (stubbed fit)."""
+    rows, finite, u = selftest_mod._run_once("R1", 0, "cpu")
     seen: list[str] = []
 
-    def _stub(name: str, *args: object, **kwargs: object) -> RecoveryReport:
-        seen.append(name)
-        return dataclasses.replace(base, scenario=name)
+    def _stub(scenario: str, seed: int, device: str) -> object:
+        seen.append(scenario)
+        return rows, finite, u
 
-    monkeypatch.setattr(selftest_mod, "run_scenario", _stub)
+    monkeypatch.setattr(selftest_mod, "_run_once", _stub)
     result = _invoke("--full")
     assert result.exit_code == 0, result.output
-    assert len(set(seen)) == 6
-    assert result.output.count("\nscenario ") == 6
+    assert len(set(seen)) == len(selftest_mod.ALL_SCENARIOS) == 11
+    assert result.output.count("\nscenario ") == 11
 
 
 def test_e5_t05b_seed_and_device_globals_reach_the_fit(tiny: None, monkeypatch: pytest.MonkeyPatch) -> None:

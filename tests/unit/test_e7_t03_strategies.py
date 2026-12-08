@@ -10,16 +10,18 @@ import jax.numpy as jnp
 import numpy as np
 import pandas as pd
 import pytest
+from hsmmkit.config.yaml_io import dump_resolved, export_json_schema, load_config
+from hsmmkit.evaluation.backtest import run_backtest
+from hsmmkit.evaluation.metrics.registry import resolve
+from hsmmkit.inference.results import ForecastResult, PosteriorResult
+from hsmmkit.utils.errors import ConfigError
 from ruamel.yaml import YAML
 
-from regimekit.config.yaml_io import dump_resolved, export_json_schema, load_config
-from regimekit.evaluation.backtest import run_backtest
-from regimekit.evaluation.metrics.registry import resolve
-from regimekit.finance import FinanceConfig
-from regimekit.finance.clocks import TRADING_DAYS_PER_YEAR
-from regimekit.finance.config import StrategyCfg
-from regimekit.finance.metrics import hit_rate, max_drawdown, sharpe, turnover
-from regimekit.finance.strategies import (
+from regimekit import FinanceConfig
+from regimekit.clocks import TRADING_DAYS_PER_YEAR
+from regimekit.config import StrategyCfg
+from regimekit.metrics import hit_rate, max_drawdown, sharpe, turnover
+from regimekit.strategies import (
     RegimeLongFlat,
     RegimeTargetVol,
     StrategyHook,
@@ -28,8 +30,6 @@ from regimekit.finance.strategies import (
     strategy_returns,
     strategy_trace,
 )
-from regimekit.inference.results import ForecastResult, PosteriorResult
-from regimekit.utils.errors import ConfigError
 from tests.helpers import backtest_fixtures as bf
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

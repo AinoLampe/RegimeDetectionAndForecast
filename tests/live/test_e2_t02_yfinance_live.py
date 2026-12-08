@@ -9,7 +9,7 @@ import pytest
 pytest.importorskip("yfinance")
 pytest.importorskip("curl_cffi")
 
-from regimekit.finance.providers import YFinanceProvider
+from regimekit.providers import YFinanceProvider
 
 pytestmark = pytest.mark.live
 

@@ -8,14 +8,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from hsmmkit.config.schema import EstimationSection, ProjectConfig
+from hsmmkit.config.yaml_io import dump_resolved, export_json_schema, load_config
+from hsmmkit.engine import explicit_duration
+from hsmmkit.engine.explicit_duration import ExplicitDurationEngine, _forward_backward_core
+from hsmmkit.utils.errors import ConfigError
 from ruamel.yaml import YAML
 
-from regimekit.config.schema import EstimationSection, ProjectConfig
-from regimekit.config.yaml_io import dump_resolved, export_json_schema, load_config
-from regimekit.engine import explicit_duration
-from regimekit.engine.explicit_duration import ExplicitDurationEngine, _forward_backward_core
-from regimekit.finance import FinanceConfig
-from regimekit.utils.errors import ConfigError
+from regimekit import FinanceConfig
 from tests.helpers.engine_fixtures import make_explicit_scenario
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

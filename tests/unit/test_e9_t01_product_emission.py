@@ -8,17 +8,17 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from hsmmkit.data.contracts import PreparedDataset
+from hsmmkit.engine.expanded_hmm import ExpandedHMMEngine, _regime_log_emis
+from hsmmkit.model.build import build_model_spec
+from hsmmkit.model.emission.gaussian import GaussianFamily
+from hsmmkit.model.emission.product import ProductEmission
+from hsmmkit.model.emission.student_t import StudentTFamily
+from hsmmkit.model.params import ParamManager
+from hsmmkit.statespace.builders import build_expanded
 from scipy.stats import norm
 from scipy.stats import t as student_t
 
-from regimekit.data.contracts import PreparedDataset
-from regimekit.engine.expanded_hmm import ExpandedHMMEngine, _regime_log_emis
-from regimekit.model.build import build_model_spec
-from regimekit.model.emission.gaussian import GaussianFamily
-from regimekit.model.emission.product import ProductEmission
-from regimekit.model.emission.student_t import StudentTFamily
-from regimekit.model.params import ParamManager
-from regimekit.statespace.builders import build_expanded
 from tests.helpers.engine_fixtures import DT, make_dataset
 from tests.helpers.two_series import SIGMA_STAR, two_series_config
 
@@ -255,7 +255,7 @@ def test_e9_t01_per_series_false_shares_parameters_across_series() -> None:
 
 def test_e9_t01_increasing_sigma_needs_a_shared_parameter_for_several_series() -> None:
     """`constraint: increasing` is still refused for per-series sigma (M > 1) and allowed once shared."""
-    from regimekit.utils.errors import ConfigError
+    from hsmmkit.utils.errors import ConfigError
 
     cfg = two_series_config(per_series=True)
     cfg.model.emission.params["scale"] = cfg.model.emission.params["scale"].model_copy(

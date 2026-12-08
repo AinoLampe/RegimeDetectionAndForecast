@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from hsmmkit.utils.errors import ConfigError
 from ruamel.yaml import YAML
 
-from regimekit.utils.errors import ConfigError
 from tests.helpers.finance_config import parse_v1 as parse_project_config
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)

@@ -6,12 +6,12 @@ import json
 from pathlib import Path
 
 import pytest
+from hsmmkit.config.schema import BacktestCfg
+from hsmmkit.config.yaml_io import dump_resolved, export_json_schema, load_config
 from pydantic import ValidationError
 from ruamel.yaml import YAML
 
-from regimekit.config.schema import BacktestCfg
-from regimekit.config.yaml_io import dump_resolved, export_json_schema, load_config
-from regimekit.finance import FinanceConfig
+from regimekit import FinanceConfig
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 

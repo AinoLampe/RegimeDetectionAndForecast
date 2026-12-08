@@ -1,10 +1,10 @@
 # Backtesting
 
-See [Math → Evaluation](../math/evaluation.md) for the governing metric formulas.
+See the `hsmmkit` math pages on evaluation for the governing metric formulas.
 
 ## Metrics
 
-`regimekit.evaluation.metrics` holds a name-resolved registry (`resolve(names)`; an unknown name raises
+`hsmmkit.evaluation.metrics` holds a name-resolved registry (`resolve(names)`; an unknown name raises
 `ConfigError` at `evaluation.metrics`). A metric is a function of a context (`forecast`, `realized`,
 `horizon`, `posterior`, `fit`, `labels`, `strategy`) with declared `needs`; a runner skips metrics whose
 needs it cannot meet. Predictive metrics compare the realized cumulative return `Y_h = sum_{k<=h} y_{t+k}`
@@ -28,7 +28,7 @@ scalar metrics return `<name>_<m>` entries.
 
 ## Walk-forward folds
 
-`regimekit.evaluation.backtest.schedule_folds(times, dt, cfg, max_horizon)` turns `evaluation.backtest`
+`hsmmkit.evaluation.backtest.schedule_folds(times, dt, cfg, max_horizon)` turns `evaluation.backtest`
 into a fold table (pure index arithmetic; indices are grid rows, ends exclusive, like
 `PreparedDataset.window`).
 
@@ -89,7 +89,7 @@ padded length.
 ## Strategies
 
 `evaluation.strategy` maps the state of knowledge at an origin to positions in `[-1, 1]`
-(`regimekit.finance.strategies.make_strategy(cfg, nominal_dt, n_series)`). A position is *decided* at an
+(`regimekit.strategies.make_strategy(cfg, nominal_dt, n_series)`). A position is *decided* at an
 origin from its filtered regime probabilities and forecast and *held* over the next step; the strategy
 return of a step is, in the log-return approximation,
 
@@ -106,7 +106,7 @@ and the equity curve is `exp(cumsum(r))`.
   predictive mean is non-negative, otherwise flat, or short with the same magnitude when `allow_short`.
 
 `run_backtest(cfg, data_loader, seed, hooks=[StrategyHook(...)])` returns the trace in
-`BacktestResult.extras["strategy"]` (`regimekit.finance.strategy_frame(result)`): `fold, time, position`
+`BacktestResult.extras["strategy"]` (`regimekit.strategy_frame(result)`): `fold, time, position`
 (`position_<m>` for `M > 1`), `return`, `gross` (`position . y`, before costs), `equity`, `turnover`
 (`sum_m |change|`) and `dt`; `time` is the end of the step the position was held over. Where an origin's
 next return is missing no position is recorded. The metrics are evaluated on each fold's slice (equity restarts

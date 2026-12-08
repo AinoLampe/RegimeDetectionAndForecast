@@ -1,16 +1,9 @@
 # Configuration
 
-::: regimekit.config.schema
-    options:
-      show_root_heading: true
-      heading_level: 3
+`FinanceConfig` (schema version 2) subclasses the neutral `hsmmkit` `ProjectConfig`; the v1 → v2 migration is
+automatic.
 
-::: regimekit.config.yaml_io
-    options:
-      show_root_heading: true
-      heading_level: 3
-
-::: regimekit.config.migrate
+::: regimekit.config
     options:
       show_root_heading: true
       heading_level: 3

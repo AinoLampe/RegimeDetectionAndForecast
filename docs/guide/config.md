@@ -25,6 +25,7 @@ The whole resolved configuration of the finance application (schema version 2).
 | `forecast` | `ForecastSection` | required |
 | `evaluation` | `FinanceEvaluationSection` | required |
 | `output` | `FinanceOutputSection` | required |
+| `online` | `OnlineCfg \| None` | `None` |
 | `warnings` | `list[str]` | `[]` |
 
 ## `project`
@@ -49,6 +50,8 @@ The whole resolved configuration of the finance application (schema version 2).
 | `clock_options` | `dict[str, Any]` | `{}` |
 | `covariates` | `list[FinanceCovariateCfg]` | `[]` |
 | `preparation` | `FinancePrepCfg` | section defaults |
+| `sequences` | `SequencesCfg \| None` | `None` |
+| `labels` | `LabelsCfg \| None` | `None` |
 | `cache` | `CacheCfg` | section defaults |
 
 ## `model`
@@ -61,6 +64,9 @@ The whole resolved configuration of the finance application (schema version 2).
 | `engine` | `'expanded' \| 'explicit'` | `'expanded'` |
 | `d_max` | `int \| None` | `None` |
 | `initial_state` | `'uniform' \| 'stationary' \| 'free'` | `'uniform'` |
+| `initial_groups` | `'shared' \| 'per_group'` | `'shared'` |
+| `topology` | `'full' \| 'left_to_right' \| 'cyclic' \| BandedCfg \| MatrixCfg` | `'full'` |
+| `left_censored` | `bool` | `False` |
 | `emission` | `FinanceEmissionCfg` | required |
 | `duration` | `FinanceDurationCfg` | required |
 | `transition` | `TransitionCfg` | required |
@@ -68,10 +74,15 @@ The whole resolved configuration of the finance application (schema version 2).
 
 ## `estimation`
 
-`estimation:` — optimizer, convergence, multi-start, device.
+`estimation:` — method, optimizer, convergence, multi-start, device.
 
 | Field | Type | Default |
 |---|---|---|
+| `method` | `'map' \| 'em' \| 'gem' \| 'vb' \| 'mcmc'` | `'map'` |
+| `em` | `EmCfg \| None` | `None` |
+| `gem` | `EmCfg \| None` | `None` |
+| `vb` | `VbCfg \| None` | `None` |
+| `mcmc` | `McmcCfg \| None` | `None` |
 | `optimizer` | `'lbfgs' \| 'adam'` | `'lbfgs'` |
 | `max_iter` | `int` | `1000` |
 | `tol_f` | `float` | `1e-09` |
@@ -83,6 +94,8 @@ The whole resolved configuration of the finance application (schema version 2).
 | `device` | `'cpu' \| 'gpu' \| 'auto'` | `'auto'` |
 | `chunk_size` | `int \| None` | `None` |
 | `parallel_scan` | `bool` | `False` |
+| `diagnostics` | `list['pseudo_residuals' \| 'ppc']` | `['pseudo_residuals']` |
+| `ppc_replicates` | `int` | `200` |
 
 ## `forecast`
 
@@ -92,7 +105,7 @@ The whole resolved configuration of the finance application (schema version 2).
 |---|---|---|
 | `horizon` | `int` | required |
 | `n_sim` | `int` | required |
-| `covariate_forecaster` | `CovariateForecasterCfg` | required |
+| `covariate_forecaster` | `CovariateForecasterCfg` | section defaults |
 | `quantiles` | `list[float]` | required |
 
 ## `evaluation`
@@ -104,6 +117,9 @@ The whole resolved configuration of the finance application (schema version 2).
 | `metrics` | `list[str]` | required |
 | `backtest` | `BacktestCfg` | required |
 | `labels` | `LabelSource \| None` | `None` |
+| `cv` | `CvCfg \| None` | `None` |
+| `grid` | `GridCfg \| None` | `None` |
+| `boundary_tolerance` | `int` | `5` |
 | `strategy` | `StrategyCfg \| None` | `None` |
 
 ## `output`
@@ -113,6 +129,17 @@ The whole resolved configuration of the finance application (schema version 2).
 | Field | Type | Default |
 |---|---|---|
 | `write` | `list[str]` | required |
+
+## `online`
+
+`online:` — streaming filter, fixed-lag smoothing and alerts (E15 on).
+
+| Field | Type | Default |
+|---|---|---|
+| `lag` | `int` | `0` |
+| `em` | `OnlineEmCfg \| None` | `None` |
+| `alerts` | `list[AlertCfg]` | `[]` |
+| `checkpoint_every` | `int` | `1000` |
 
 ## `data.source`
 
@@ -148,6 +175,27 @@ Finance preparation defaults: log-returns of the prices, rows with a missing pri
 | `standardize_covariates` | `bool` | `True` |
 | `missing_observations` | `'mask' \| 'drop' \| 'error'` | `'drop'` |
 
+## `data.sequences`
+
+`data.sequences:` — how a multi-sequence data set is grouped and padded (E12-T01a on).
+
+| Field | Type | Default |
+|---|---|---|
+| `group_by` | `str \| None` | `None` |
+| `bucket_edges` | `list[int]` | `[256, 512, 1024, 2048, 4096]` |
+
+## `data.labels`
+
+`data.labels:` — partial supervision (E12-T06 on).
+
+| Field | Type | Default |
+|---|---|---|
+| `source` | `'column' \| 'file'` | required |
+| `column` | `str \| None` | `None` |
+| `path` | `Path \| None` | `None` |
+| `allowed_sets` | `bool` | `False` |
+| `boundaries` | `BoundariesCfg \| None` | `None` |
+
 ## `data.cache`
 
 `data.cache:` — local parquet cache settings.
@@ -157,6 +205,22 @@ Finance preparation defaults: log-returns of the prices, rows with a missing pri
 | `dir` | `Path` | `'~/.cache/regimekit'` |
 | `snapshot` | `str` | `'latest'` |
 | `max_age_days` | `int` | `1` |
+
+## `model.topology`
+
+`model.topology: {banded: k}` — jumps only to regimes within `k` positions (`0 < |j - i| <= k`).
+
+| Field | Type | Default |
+|---|---|---|
+| `banded` | `int` | required |
+
+## `model.topology`
+
+`model.topology: {matrix: [[...]]}` — the allowed jumps as an `N x N` 0/1 matrix (zero diagonal).
+
+| Field | Type | Default |
+|---|---|---|
+| `matrix` | `list[list[int]]` | required |
 
 ## `model.emission`
 
@@ -169,8 +233,12 @@ Finance preparation defaults: log-returns of the prices, rows with a missing pri
 | `covariates` | `EmissionCovariates` | section defaults |
 | `scale_by_dt` | `bool \| None` | `None` |
 | `ito_correction` | `bool \| None` | `None` |
-| `covariance` | `'diag'` | `'diag'` |
+| `covariance` | `'diag' \| 'full'` | `'diag'` |
+| `mixture` | `MixtureCfg \| None` | `None` |
 | `per_series` | `bool` | `True` |
+| `ar` | `ArCfg \| None` | `None` |
+| `columns` | `list[int \| str] \| None` | `None` |
+| `blocks` | `list[EmissionCfg] \| None` | `None` |
 
 ## `model.duration`
 
@@ -178,11 +246,13 @@ Finance preparation defaults: log-returns of the prices, rows with a missing pri
 
 | Field | Type | Default |
 |---|---|---|
-| `family` | `str` | required |
+| `family` | `str \| None` | `None` |
 | `r` | `list[int] \| None` | `None` |
 | `params` | `dict[str, FinanceParamCfg]` | required |
 | `covariates` | `list[str]` | `[]` |
 | `duration_covariates_at_entry` | `bool` | `False` |
+| `per_state` | `list[PerStateDurationCfg] \| None` | `None` |
+| `duration_dependent_jumps` | `bool` | `False` |
 
 ## `model.transition`
 
@@ -204,6 +274,43 @@ Finance preparation defaults: log-returns of the prices, rows with a missing pri
 | Field | Type | Default |
 |---|---|---|
 | `grids` | `dict[str, list[float]]` | required |
+
+## `estimation.em`
+
+`estimation.em:` / `estimation.gem:` — EM options.
+
+| Field | Type | Default |
+|---|---|---|
+| `tempering` | `TemperingCfg` | section defaults |
+| `ecm` | `EcmCfg` | section defaults |
+| `warm_start_from` | `'map' \| 'none'` | `'none'` |
+
+## `estimation.vb`
+
+`estimation.vb:` — variational Bayes options.
+
+| Field | Type | Default |
+|---|---|---|
+| `prune_below` | `float` | `0.01` |
+| `max_iter` | `int` | `500` |
+
+## `estimation.mcmc`
+
+`estimation.mcmc:` — MCMC options.
+
+| Field | Type | Default |
+|---|---|---|
+| `sampler` | `'nuts' \| 'gibbs'` | `'nuts'` |
+| `chains` | `int` | `4` |
+| `warmup` | `int` | `1000` |
+| `draws` | `int` | `1000` |
+| `target_accept` | `float` | `0.8` |
+| `max_tree_depth` | `int` | `10` |
+| `chain_method` | `'sequential' \| 'vectorized'` | `'sequential'` |
+| `default_priors` | `bool` | `True` |
+| `jitter` | `float` | `0.05` |
+| `log_likelihood` | `bool` | `True` |
+| `keep_paths_every` | `int` | `0` |
 
 ## `forecast.covariate_forecaster`
 
@@ -240,6 +347,30 @@ Finance preparation defaults: log-returns of the prices, rows with a missing pri
 |---|---|---|
 | `path` | `str` | required |
 
+## `evaluation.cv`
+
+`evaluation.cv:` — cross-validation over sequences (E14-T01 on).
+
+| Field | Type | Default |
+|---|---|---|
+| `splitter` | `'sequence_kfold' \| 'walk_forward'` | required |
+| `folds` | `int` | `5` |
+| `seed` | `int` | `0` |
+
+## `evaluation.grid`
+
+`evaluation.grid:` — model-selection grid (E14-T02).
+
+| Field | Type | Default |
+|---|---|---|
+| `n_states` | `list[int]` | `[]` |
+| `r` | `list[list[int]]` | `[]` |
+| `r_same_for_all` | `list[int]` | `[]` |
+| `emission` | `list[str]` | `[]` |
+| `duration` | `list[str]` | `[]` |
+| `estimator` | `list[str]` | `[]` |
+| `parallel` | `ParallelCfg \| None` | `None` |
+
 ## `evaluation.strategy`
 
 `evaluation.strategy:` — a simple regime-conditioned trading rule.
@@ -253,6 +384,41 @@ Finance preparation defaults: log-returns of the prices, rows with a missing pri
 | `cap` | `float` | `1.0` |
 | `allow_short` | `bool` | `False` |
 
+## `online.em`
+
+`online.em:` — online parameter updates by the Cappe-Moulines recursion (E15-T05, ADR-0026).
+
+| Field | Type | Default |
+|---|---|---|
+| `enabled` | `bool` | `False` |
+| `kappa` | `float` | `0.6` |
+| `burn_in` | `int \| None` | `None` |
+| `update_every` | `int` | `1` |
+| `components` | `list['emission' \| 'duration' \| 'transition']` | `['emission', 'duration', 'transition']` |
+
+## `online.alerts`
+
+`online.alerts[]:` — hysteresis on a regime probability, or on the remaining duration.
+
+| Field | Type | Default |
+|---|---|---|
+| `name` | `str \| None` | `None` |
+| `regime` | `int` | required |
+| `p_on` | `float \| None` | `None` |
+| `p_off` | `float \| None` | `None` |
+| `remaining_duration_below` | `float \| None` | `None` |
+| `p_min` | `float` | `0.5` |
+| `use` | `'filtered' \| 'smoothed'` | `'filtered'` |
+
+## `data.labels.boundaries`
+
+`data.labels.boundaries:` — steps where a regime switch is required / forbidden.
+
+| Field | Type | Default |
+|---|---|---|
+| `must_switch_at` | `list[int]` | `[]` |
+| `must_not_switch_at` | `list[int]` | `[]` |
+
 ## `model.emission.params`
 
 A parameter config that may state its initial mean sojourn in days.
@@ -261,8 +427,8 @@ A parameter config that may state its initial mean sojourn in days.
 |---|---|---|
 | `mode` | `'free' \| 'fixed' \| 'tied' \| 'bounded' \| 'prior'` | required |
 | `values` | `list[float] \| None` | `None` |
-| `init` | `list[float] \| None` | `None` |
-| `init_mean_sojourn_steps` | `list[float] \| None` | `None` |
+| `init` | `list[float] \| float \| 'labels' \| None` | `None` |
+| `init_mean_sojourn_steps` | `list[float] \| float \| None` | `None` |
 | `bounds` | `tuple[float, float] \| None` | `None` |
 | `constraint` | `'none' \| 'increasing'` | `'none'` |
 | `prior` | `PriorCfg \| None` | `None` |
@@ -280,12 +446,101 @@ A parameter config that may state its initial mean sojourn in days.
 | `drift` | `list[str]` | `[]` |
 | `log_vol` | `list[str]` | `[]` |
 
+## `model.emission.mixture`
+
+`model.emission.mixture:` — `components` copies of the family `base`.
+
+| Field | Type | Default |
+|---|---|---|
+| `components` | `int` | required |
+| `base` | `str` | required |
+
+## `model.emission.ar`
+
+`model.emission.ar:` — order and form of an `msar` (Markov-switching autoregression) emission.
+
+| Field | Type | Default |
+|---|---|---|
+| `p` | `int` | `1` |
+| `form` | `'coefficients' \| 'mean_adjusted'` | `'coefficients'` |
+
+## `model.emission.blocks`
+
+`model.emission:` — emission family, per-parameter configs, covariate links.
+
+| Field | Type | Default |
+|---|---|---|
+| `family` | `str` | required |
+| `params` | `dict[str, ParamCfg]` | required |
+| `covariates` | `EmissionCovariates` | section defaults |
+| `scale_by_dt` | `bool \| None` | `None` |
+| `ito_correction` | `bool \| None` | `None` |
+| `covariance` | `'diag' \| 'full'` | `'diag'` |
+| `mixture` | `MixtureCfg \| None` | `None` |
+| `per_series` | `bool` | `True` |
+| `ar` | `ArCfg \| None` | `None` |
+| `columns` | `list[int \| str] \| None` | `None` |
+| `blocks` | `list[EmissionCfg] \| None` | `None` |
+
+## `model.duration.per_state`
+
+`model.duration.per_state[]:` — the duration family of one regime.
+
+| Field | Type | Default |
+|---|---|---|
+| `family` | `str` | required |
+| `params` | `dict[str, ParamCfg]` | `{}` |
+| `r` | `int \| None` | `None` |
+
 ## `model.transition.prior`
 
 `prior:` — a named prior distribution and its parameters.
 
 | Field | Type | Default |
 |---|---|---|
-| `type` | `'normal' \| 'lognormal' \| 'dirichlet'` | required |
+| `type` | `'normal' \| 'lognormal' \| 'dirichlet' \| 'lkj'` | required |
 | `sd` | `float \| None` | `None` |
 | `alpha` | `float \| None` | `None` |
+| `eta` | `float \| None` | `None` |
+
+## `estimation.em.tempering`
+
+`tempering:` — deterministic annealing of the E-step (`beta0` rising to 1 in `steps`).
+
+| Field | Type | Default |
+|---|---|---|
+| `enabled` | `bool` | `False` |
+| `beta0` | `float` | `0.3` |
+| `steps` | `int` | `10` |
+
+## `estimation.em.ecm`
+
+`estimation.em.ecm:` — conditional maximization of blocks without a closed form.
+
+| Field | Type | Default |
+|---|---|---|
+| `inner_iter` | `int` | `5` |
+
+## `evaluation.grid.parallel`
+
+`evaluation.grid.parallel:` — process-pool execution of the grid cells.
+
+| Field | Type | Default |
+|---|---|---|
+| `backend` | `'process'` | `'process'` |
+| `workers` | `int` | `2` |
+
+## `model.emission.blocks.params`
+
+A single (possibly per-state) parameter's estimation mode and initialization.
+
+| Field | Type | Default |
+|---|---|---|
+| `mode` | `'free' \| 'fixed' \| 'tied' \| 'bounded' \| 'prior'` | required |
+| `values` | `list[float] \| None` | `None` |
+| `init` | `list[float] \| float \| 'labels' \| None` | `None` |
+| `init_mean_sojourn_steps` | `list[float] \| float \| None` | `None` |
+| `bounds` | `tuple[float, float] \| None` | `None` |
+| `constraint` | `'none' \| 'increasing'` | `'none'` |
+| `prior` | `PriorCfg \| None` | `None` |
+| `tie` | `str \| None` | `None` |

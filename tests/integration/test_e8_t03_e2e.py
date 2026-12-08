@@ -10,13 +10,13 @@ from pathlib import Path
 
 import pytest
 from click.testing import Result
+from hsmmkit.config.yaml_io import load_config
+from hsmmkit.persistence.store import FILES
 from typer.testing import CliRunner
 
 from examples.synthetic import write_offline_project
-from regimekit.config.yaml_io import load_config
-from regimekit.finance import FinanceConfig
-from regimekit.finance.cli import app
-from regimekit.persistence.store import FILES
+from regimekit import FinanceConfig
+from regimekit.cli import app
 
 pytestmark = pytest.mark.finance  # needs the finance package (core variants: hsmmkit tickets)
 
