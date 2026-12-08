@@ -107,7 +107,7 @@ ignore_missing_imports = true
 [tool.ruff]
 line-length = 110
 target-version = "py313"
-extend-exclude = ["spec/"]
+extend-exclude = ["spec/", "docs/tutorials/dax_regimes.md"]  # the md holds a snippet include, not python
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "PT", "RUF", "D", "ANN", "NPY"]
