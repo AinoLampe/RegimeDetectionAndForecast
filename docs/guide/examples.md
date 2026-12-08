@@ -1,11 +1,12 @@
 # Examples and tutorial
 
-`examples/` holds two ready-to-use configurations and a tutorial notebook.
+`examples/` holds three ready-to-use configurations and a tutorial notebook.
 
 | File | What it is |
 |---|---|
 | `examples/configs/dax_3state_gbm_nb.yaml` | The reference configuration: 3 regimes, GBM emissions, negative-binomial durations, VIX and the 10y-2y spread as covariates, on `^GDAXI` |
 | `examples/configs/spx_3state_gbm_nb.yaml` | The same model on `^GSPC` |
+| `examples/configs/two_index_full_cov.yaml` | Two correlated indices (`^GDAXI`, `^GSPC`), one shared 2-regime process, `gbm` with `covariance: full` |
 | `examples/tutorial.ipynb` | The Python API end to end: validate, fetch, fit, decode, forecast, backtest, with plots |
 | `examples/synthetic.py` | A synthetic look-alike of the index and covariates, used by the notebook and by CI |
 

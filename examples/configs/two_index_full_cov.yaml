@@ -1,0 +1,84 @@
+# Two correlated indices (^GDAXI, ^GSPC) driven by one shared 2-regime process.
+# Each regime has its own mean vector and full covariance (gbm, covariance: full).
+schema_version: 1
+project:
+  name: two_index_full_cov
+  seed: 42
+  output_dir: runs/two_index_full_cov
+  log_level: INFO
+
+data:
+  primary:
+    provider: yfinance
+    symbols: ["^GDAXI", "^GSPC"]   # master grid = first symbol; ^GSPC aligned by timestamp
+    interval: 1d
+    start: "2000-01-03"
+    end: null
+    adjusted: true
+    field: close
+  clock: trading
+  bars_per_day: 1
+  cache:
+    dir: ~/.cache/regimekit
+    snapshot: latest
+    max_age_days: 1
+  covariates: []
+  preparation:
+    returns: log
+    standardize_covariates: true
+    missing_returns: drop
+
+model:
+  n_states: 2
+  engine: expanded
+  d_max: 300
+  initial_state: uniform
+  emission:
+    family: gbm
+    covariance: full            # emission.mu (N, M) + emission.chol; no params.sigma
+    params:
+      mu:   {mode: free, init: [0.0, 0.0]}
+      chol: {mode: free}        # optionally: prior: {type: lkj, eta: 2}
+  duration:
+    family: negbin
+    r: [3, 3]
+    params:
+      rate: {mode: free, init_mean_sojourn_days: [90, 40], prior: {type: lognormal, sd: 1.0}}
+    covariates: []
+  transition:
+    mode: jump
+    order: 1
+    covariates: []
+    prior: {type: dirichlet, alpha: 1.0}
+
+estimation:
+  optimizer: lbfgs
+  max_iter: 1000
+  tol_f: 1.0e-9
+  tol_g: 1.0e-6
+  restarts: 6
+  init: [rollvol_kmeans, lattice_jitter, random]
+  use_priors: true
+  std_errors: false
+  device: auto
+
+forecast:
+  horizon: 20
+  n_sim: 5000
+  quantiles: [0.05, 0.25, 0.50, 0.75, 0.95]
+
+evaluation:
+  metrics: [log_score, bic, regime_occupancy, regime_persistence]
+  backtest:
+    scheme: expanding
+    initial_train_years: 8
+    refit_every_steps: 63
+    horizons: [1, 5, 20]
+    embargo_steps: 0
+  strategy:
+    type: regime_long_flat
+    flat_if: {regime: 0, prob_above: 0.6, use: filtered}
+    cost_bps: 5
+
+output:
+  write: [posterior, forecast]
