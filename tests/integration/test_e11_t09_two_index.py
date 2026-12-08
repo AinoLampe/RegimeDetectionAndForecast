@@ -88,3 +88,18 @@ def test_e11_t09_cli_fit_decode_forecast_offline_has_both_series(tmp_path: Path)
     assert set(forecast["series"].unique()) == {0, 1}  # series index in config order (A = 0, B = 1)
     quality = (out / "quality.json").read_text(encoding="utf-8")
     assert '"joint_masked"' in quality
+
+
+def test_e11_t09_full_covariance_with_diagonal_chol_equals_the_diagonal_gbm() -> None:
+    """The Ito term uses diag(Sigma): a diagonal Cholesky factor reproduces the per-series `gbm` density."""
+    import jax.numpy as jnp
+
+    from regimekit.emission.gbm import GBMFamily
+
+    rng = np.random.default_rng(1)
+    y, dt = jnp.asarray(rng.normal(0.0, 0.01, (20, 2))), jnp.full(20, 1.0 / 252.0)
+    mu, sigma = jnp.asarray([[0.08, 0.05], [-0.1, -0.05]]), jnp.asarray([[0.1, 0.15], [0.35, 0.5]])
+    chol = jnp.stack([sigma[:, 0], jnp.zeros(2), sigma[:, 1]], axis=1)  # packed (L00, L10, L11)
+    full = GBMFamily(covariance="full").log_prob(y, dt, {"emission.mu": mu, "emission.chol": chol}, None)
+    diag = GBMFamily().log_prob(y, dt, {"emission.mu": mu, "emission.sigma": sigma}, None)
+    np.testing.assert_allclose(np.asarray(full), np.asarray(diag), rtol=1e-12)

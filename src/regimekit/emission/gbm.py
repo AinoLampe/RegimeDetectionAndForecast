@@ -53,7 +53,7 @@ class GBMFamily(GaussianFamily):
             raise ConfigError(
                 "params.sigma does not exist with covariance: full; the covariance of each regime is the "
                 "Cholesky factor params.chol (optionally with an lkj prior), e.g. "
-                "params: {mu: ..., chol: {init: [...], mode: prior, prior: {kind: lkj, eta: 2}}}",
+                "params: {mu: ..., chol: {init: [...], mode: prior, prior: {type: lkj, eta: 2}}}",
                 path="model.emission.params.sigma",
             )
         full_cfg = cfg.model_copy(update={"scale_by_dt": True, "ito_correction": True})
