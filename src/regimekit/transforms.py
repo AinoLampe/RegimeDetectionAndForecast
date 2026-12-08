@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-from hsmmkit.plugins import REGISTRY, provenance_of
 
 
 def log_returns(prices: np.ndarray) -> np.ndarray:
@@ -30,6 +29,5 @@ class LogReturnsTransform:
         return log_returns(values), None if times is None else times[1:]
 
 
-REGISTRY.register(
-    "transform", LogReturnsTransform.name, LogReturnsTransform(), provenance=provenance_of(__name__)
-)
+LOG_RETURNS = LogReturnsTransform()
+"""The `log_returns` transform (entry point `hsmmkit.transform`)."""

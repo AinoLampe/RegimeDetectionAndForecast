@@ -6,7 +6,6 @@ from typing import Literal
 
 import numpy as np
 from hsmmkit.data.clocks import NS_PER_DAY, LastTime, check_horizon, check_step, continue_times, median_step
-from hsmmkit.plugins import REGISTRY, provenance_of
 from pydantic import BaseModel, ConfigDict, Field
 
 TRADING_DAYS_PER_YEAR = 252
@@ -57,4 +56,5 @@ def _bars(opts: BaseModel) -> int:
     return int(opts.bars_per_day) if isinstance(opts, TradingOpts) else 1
 
 
-REGISTRY.register("clock", TradingClock.name, TradingClock(), provenance=provenance_of(__name__))
+TRADING_CLOCK = TradingClock()
+"""The `trading` clock (entry point `hsmmkit.clock`: `trading = "regimekit.clocks:TRADING_CLOCK"`)."""

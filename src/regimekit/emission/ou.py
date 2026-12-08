@@ -28,7 +28,6 @@ from hsmmkit.data.contracts import LAG_PREFIX
 from hsmmkit.model.dists import normal_logpdf
 from hsmmkit.model.emission.base import BaseEmission, Support
 from hsmmkit.model.params.spec import ParamSpec
-from hsmmkit.plugins import register
 from hsmmkit.utils.errors import ConfigError
 
 from regimekit.emission._params import col, spec_from_cfg
@@ -53,7 +52,6 @@ def ou_moments(lag: Array, dt: Array, m: Array, kappa: Array, sigma: Array) -> t
     return mean, sigma[None] ** 2 * g
 
 
-@register("emission", "ou")
 @dataclass(frozen=True)
 class OUFamily(BaseEmission):
     """Per-state Ornstein-Uhlenbeck level emission on own-lag covariates (`M` independent series)."""

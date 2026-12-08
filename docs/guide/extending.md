@@ -25,7 +25,15 @@ def my_start(data, spec, key): ...
 `regimekit`, or the extension's top-level package). Registering a name twice raises a `ConfigError`
 that names both provenances; an unknown name raises a `ConfigError` listing every registered name.
 
-Registration happens when the defining module is imported. Reading the registry never writes, so no locking is
+An installed package can instead declare the component as an entry point of the group `hsmmkit.<kind>`
+(`gbm = "regimekit.emission.gbm:GBMFamily"` in `[project.entry-points."hsmmkit.emission"]`): the registry
+discovers it lazily (nothing is imported until the name is used) and reports the distribution as provenance;
+a plug-in module does not call `register` itself. `regimekit` registers all its components this way
+(clock `trading`, transform `log_returns`, source `provider`, emissions `gbm`/`ou`/`merton`, init `rollvol_kmeans`,
+metrics `sharpe`/`max_drawdown`/`turnover`/`hit_rate`, presets `finance/dax_3state_gbm_nb` and
+`finance/two_regime_sanity`); `hsmmkit plugins list` and `hsmmkit presets list` show them.
+
+Registration through the decorator happens when the defining module is imported. Reading the registry never writes, so no locking is
 needed. Extensions register components; they do not patch core objects.
 
 ## Configuration versions

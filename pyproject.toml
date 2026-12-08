@@ -52,6 +52,34 @@ dev = [
 [project.scripts]
 regimekit = "regimekit.cli:main"
 
+# Plug-in registration (E16-T06, ADR-0017): `hsmmkit` discovers these lazily; nothing registers on import.
+[project.entry-points."hsmmkit.clock"]
+trading = "regimekit.clocks:TRADING_CLOCK"
+
+[project.entry-points."hsmmkit.transform"]
+log_returns = "regimekit.transforms:LOG_RETURNS"
+
+[project.entry-points."hsmmkit.source"]
+provider = "regimekit.providers.source:PROVIDER_SOURCE"
+
+[project.entry-points."hsmmkit.emission"]
+gbm = "regimekit.emission.gbm:GBMFamily"
+ou = "regimekit.emission.ou:OUFamily"
+merton = "regimekit.emission.merton:MertonFamily"
+
+[project.entry-points."hsmmkit.init"]
+rollvol_kmeans = "regimekit.init:rollvol_kmeans_alias"
+
+[project.entry-points."hsmmkit.metric"]
+sharpe = "regimekit.metrics:SHARPE"
+max_drawdown = "regimekit.metrics:MAX_DRAWDOWN"
+turnover = "regimekit.metrics:TURNOVER"
+hit_rate = "regimekit.metrics:HIT_RATE"
+
+[project.entry-points."hsmmkit.preset"]
+"finance/dax_3state_gbm_nb" = "regimekit.presets:DAX_3STATE"
+"finance/two_regime_sanity" = "regimekit.presets:TWO_REGIME"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/regimekit"]
 

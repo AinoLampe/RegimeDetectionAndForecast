@@ -1,0 +1,88 @@
+# Appendix A reference model (3 regimes, GBM emissions, negative-binomial durations, two covariates) on
+# synthetic look-alike data. Reads the csv written by `hsmmkit presets write finance/dax_3state_gbm_nb <dir>`;
+# the real-data version (yfinance / FRED) is examples/configs/dax_3state_gbm_nb.yaml.
+schema_version: 1
+project:
+  name: dax_3state_gbm_nb
+  seed: 42
+  output_dir: runs/dax_3state_gbm_nb
+  log_level: INFO
+
+data:
+  source:
+    kind: csv
+    path: data/SYNTH_INDEX.csv
+    observation_columns: [close]
+    time_column: time
+  clock: trading
+  covariates:
+    - name: log_vix
+      source: {kind: csv, path: data/SYNTH_VIX.csv, time_column: time}
+      column: value
+      transform: [log]
+      lag: 1
+      missing: ffill
+      max_staleness: 5
+      use_in: [transition, duration]
+    - name: term_spread
+      source: {kind: csv, path: data/SYNTH_SPREAD.csv, time_column: time}
+      column: value
+      transform: []
+      lag: 1
+      missing: ffill
+      max_staleness: 5
+      use_in: [transition]
+  preparation:
+    observation_transform: log_returns
+    standardize_covariates: true
+    missing_observations: drop
+
+model:
+  n_states: 3
+  engine: expanded
+  d_max: 300
+  initial_state: uniform
+  emission:
+    family: gbm
+    params:
+      mu:    {mode: fixed, values: [-0.30, 0.00, 0.20]}
+      sigma: {mode: free, init: [0.12, 0.18, 0.35], constraint: increasing,
+              prior: {type: lognormal, sd: 1.0}}
+  duration:
+    family: negbin
+    r: [3, 3, 2]
+    params:
+      rate: {mode: free, init_mean_sojourn_steps: [60, 120, 30], prior: {type: lognormal, sd: 1.0}}
+    covariates: [log_vix]
+  transition:
+    mode: jump
+    order: 1
+    duration_conditioning: current
+    covariates: [log_vix, term_spread]
+    prior: {type: dirichlet, alpha: 1.0}
+    coef_prior_sd: 1.0
+
+estimation:
+  method: map
+  restarts: 4
+  max_iter: 500
+  init: [rollvol_kmeans, lattice_jitter]
+  use_priors: true
+  device: auto
+
+forecast:
+  horizon: 20
+  n_sim: 2000
+  covariate_forecaster: {type: bootstrap, mean_block_length: 10}
+  quantiles: [0.05, 0.25, 0.5, 0.75, 0.95]
+
+evaluation:
+  metrics: [log_score, bic, icl, regime_occupancy]
+  backtest:
+    scheme: expanding
+    initial_train_steps: 400
+    refit_every_steps: 63
+    horizons: [1, 5, 20]
+
+output:
+  write: [posterior, forecast, report]

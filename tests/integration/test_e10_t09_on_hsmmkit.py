@@ -20,8 +20,9 @@ pytestmark = pytest.mark.finance
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "regimekit"
 BUNDLE = ROOT / "tests" / "fixtures" / "bundles" / "v0_2_0.rkmodel"
-# application modules that extend a library module of the same name (subclass or add to it)
-APPLICATION_MODULES = {"config", "project", "cli", "persistence"}
+# application modules that extend a library module of the same name (subclass or add to it);
+# `presets` holds the finance presets registered through the `hsmmkit.preset` entry points (E16-T06)
+APPLICATION_MODULES = {"config", "project", "cli", "persistence", "presets"}
 
 
 def _top_level(package_dir: Path) -> set[str]:
@@ -57,8 +58,8 @@ def test_e10_t09_nothing_imports_the_removed_finance_package() -> None:
         __import__("regimekit.finance")
 
 
-def test_e10_t09_components_register_on_import_with_provenance_regimekit() -> None:
-    """`import regimekit` alone registers the finance components (the `_register` module)."""
+def test_e10_t09_components_are_discovered_with_provenance_regimekit() -> None:
+    """The finance components are found through the entry points (E16-T06 replaced `_register`)."""
     from hsmmkit.plugins import REGISTRY
 
     for kind, name in [
@@ -67,7 +68,7 @@ def test_e10_t09_components_register_on_import_with_provenance_regimekit() -> No
         ("emission", "gbm"),
         ("transform", "log_returns"),
     ]:
-        assert REGISTRY.is_registered(kind, name), (kind, name)  # type: ignore[arg-type]
+        assert REGISTRY.has(kind, name), (kind, name)  # type: ignore[arg-type]
 
 
 def test_e10_t09_the_application_surface() -> None:

@@ -2,7 +2,6 @@
 
 from importlib.metadata import version as _version
 
-from regimekit import _register as _register  # registers the finance components in the hsmmkit registries
 from regimekit.cache import Cache, SnapshotPolicy
 from regimekit.config import FinanceConfig, FinanceDataSection, PriceSource
 from regimekit.errors import ProviderError, RegimekitError

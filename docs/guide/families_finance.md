@@ -1,7 +1,7 @@
 # Finance emission families: OU and Merton
 
 Two emission families of `regimekit` on top of the `hsmmkit` families (E11-T07). Both are registered through
-`regimekit._register` (provenance `regimekit`) and pass the `hsmmkit.testing` family contract under the
+the `hsmmkit.emission` entry points of `regimekit` (provenance `regimekit`) and pass the `hsmmkit.testing` family contract under the
 `steps`, `calendar` and `trading` clocks.
 
 ## `ou`: Ornstein–Uhlenbeck levels (exact discretization)
