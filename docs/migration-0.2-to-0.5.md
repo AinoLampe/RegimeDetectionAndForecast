@@ -53,7 +53,7 @@ log-likelihood round-trip bitwise.
 
 | Bundle version 1 | What 0.5.0 does with it |
 |---|---|
-| `snapshots.json` | read as the provenance and as the payload of the `regimekit` extension (`extensions/regimekit.json`: where the data came from) |
+| `snapshots.json` | read as the provenance and returned by `ModelStore.load_extensions` (keyed by the library name, `hsmmkit`); a bundle saved again by 0.5.0 gets `extensions/regimekit.json` (where the data came from) |
 | `profile` in the manifest | ignored |
 | `init_strategy` column in the restarts table | renamed to `init_method` |
 | `config.resolved.yaml` with `schema_version: 1` | migrated on load (section 1) |
@@ -68,9 +68,10 @@ To upgrade a bundle in place, load it and save it again:
 ```python
 from regimekit import Project
 
-project = Project.from_yaml("config.yaml")
+project = Project.from_yaml("config.yaml")   # the configuration the model was fitted with
+data = project.fetch()                        # the dataset is stored in the bundle with the model
 fit = Project.load("runs/old_model.rkmodel")
-project.save(fit, "runs/old_model_v2.rkmodel")
+project.save(fit, "runs/old_model_v2.rkmodel", data)   # writes bundle version 2 with this configuration
 ```
 
 `prepared.parquet` files written by 0.2.x carry the old metadata key and must be re-created with `regimekit fetch`
