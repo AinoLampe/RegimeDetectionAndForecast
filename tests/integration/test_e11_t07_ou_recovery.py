@@ -113,18 +113,25 @@ def test_e11_t07_ou_fit_runs_and_keeps_the_regimes_ordered() -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("seed", SEEDS)
-def test_e11_t07_ou_recovery_kappa_within_25_percent_and_m_within_2_se(seed: int) -> None:
-    """AC4: T=5000 on the trading grid; `kappa` within 25 % relative, `m` within 2 SE."""
-    spec, data, _ = _simulate(seed=seed, t_len=5000)
-    theta, se = _fit(spec, data, seed=seed, restarts=4, std_errors=True)
-    kappa, m = theta["emission.kappa"][:, 0], theta["emission.m"][:, 0]
-    rel = np.abs(kappa - KAPPA_STAR) / KAPPA_STAR
-    assert rel.max() <= KAPPA_REL_TOL, f"kappa {kappa.tolist()} vs {KAPPA_STAR.tolist()}"
-    m_se = se["emission.m"].reshape(-1)
-    assert np.all(np.abs(m - M_STAR) <= 2.0 * m_se), (
-        f"m {m.tolist()} vs {M_STAR.tolist()} (2 SE = {(2 * m_se).tolist()})"
-    )
+def test_e11_t07_ou_recovery_kappa_within_25_percent_and_m_within_2_se() -> None:
+    """AC4: T=5000 on the trading grid; per tolerance category (owner decision 2026-12-08) >= 2 of 3 seeds.
+
+    Categories: `kappa` within 25 % relative in every regime; `m` within 2 SE (Hessian) in every regime.
+    A 2-SE check misses ~5 % of the time per parameter by design, so a per-seed "all checks" rule fails
+    for a perfect estimator (same reasoning as the Part I recovery rule, overview section 9).
+    """
+    kappa_ok, m_ok, notes = [], [], []
+    for seed in SEEDS:
+        spec, data, _ = _simulate(seed=seed, t_len=5000)
+        theta, se = _fit(spec, data, seed=seed, restarts=4, std_errors=True)
+        kappa, m = theta["emission.kappa"][:, 0], theta["emission.m"][:, 0]
+        m_se = se["emission.m"].reshape(-1)
+        kappa_ok.append(bool(np.all(np.abs(kappa - KAPPA_STAR) / KAPPA_STAR <= KAPPA_REL_TOL)))
+        m_ok.append(bool(np.all(np.abs(m - M_STAR) <= 2.0 * m_se)))
+        notes.append(f"seed {seed}: kappa {kappa.tolist()}, m {m.tolist()}, 2 SE {(2 * m_se).tolist()}")
+    detail = f"kappa {kappa_ok}, m {m_ok}; " + "; ".join(notes)
+    assert sum(kappa_ok) >= 2, detail
+    assert sum(m_ok) >= 2, detail
 
 
 def _merton_project(tmp_path: Path, lam: float, k_max: int) -> tuple[FinanceProject, PreparedDataset]:
