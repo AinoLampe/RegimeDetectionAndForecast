@@ -47,8 +47,8 @@ def dax_3state_fixture(seed: int = 0) -> dict[str, pd.DataFrame]:
     spread = np.sin(np.arange(n_days) / 40.0) + rng.normal(0.0, 0.1, n_days)
     return {
         "data/SYNTH_INDEX.csv": pd.DataFrame({"time": dates, "close": close}),
-        "data/SYNTH_VIX.csv": pd.DataFrame({"time": dates, "value": np.maximum(level, 5.0)}),
-        "data/SYNTH_SPREAD.csv": pd.DataFrame({"time": dates, "value": spread}),
+        "data/SYNTH_VIX.csv": pd.DataFrame({"time": dates, "vix": np.maximum(level, 5.0)}),
+        "data/SYNTH_SPREAD.csv": pd.DataFrame({"time": dates, "spread": spread}),
     }
 
 

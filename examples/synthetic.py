@@ -26,7 +26,7 @@ FAST_SETTINGS: dict[str, Any] = {
     "estimation": {"restarts": 2, "max_iter": 300, "std_errors": False},
     "forecast": {"horizon": 10, "n_sim": 500},
     "evaluation": {
-        "backtest": {"initial_train_years": 1.5, "refit_every_steps": 126, "horizons": [1, 5]},
+        "backtest": {"initial_train": 1.5, "refit_every_steps": 126, "horizons": [1, 5]},
     },
 }
 
@@ -69,6 +69,16 @@ def write_synthetic_csv(directory: Path, *, years: float = 3.0, seed: int = 11) 
     return n_days
 
 
+def _primary(data: dict[str, Any]) -> dict[str, Any]:
+    """The primary-series options: `data.source` (schema 2) or `data.primary` (schema 1)."""
+    return data["source"] if "source" in data else data["primary"]  # type: ignore[no-any-return]
+
+
+def _covariate(cov: dict[str, Any]) -> dict[str, Any]:
+    """A covariate's provider options: `source:` (schema 2) or the covariate itself (schema 1)."""
+    return cov.get("source", cov)  # type: ignore[no-any-return]
+
+
 def _merge(target: dict[str, Any], updates: dict[str, Any]) -> None:
     for key, value in updates.items():
         if isinstance(value, dict) and isinstance(target.get(key), dict):
@@ -96,10 +106,10 @@ def write_offline_project(
     yaml = YAML(typ="safe")
     cfg = yaml.load(example.read_text(encoding="utf-8"))
     data = cfg["data"]
-    data["primary"].update(provider="csv", symbols=["SYNTH_INDEX"], start="2021-01-01", end=None)
+    _primary(data).update(provider="csv", symbols=["SYNTH_INDEX"], start="2021-01-01", end=None)
     data["cache"]["dir"] = str(workdir / "cache")
-    data["covariates"][0].update(provider="csv", series="SYNTH_VIX")
-    data["covariates"][1].update(provider="csv", series="SYNTH_SPREAD")
+    _covariate(data["covariates"][0]).update(provider="csv", series="SYNTH_VIX")
+    _covariate(data["covariates"][1]).update(provider="csv", series="SYNTH_SPREAD")
     cfg["project"]["output_dir"] = str(workdir / "runs")
     if fast:
         _merge(cfg, FAST_SETTINGS)
@@ -154,9 +164,7 @@ def write_two_index_project(
     write_two_index_csv(workdir, years=years, seed=seed)
     yaml = YAML(typ="safe")
     cfg = yaml.load(example.read_text(encoding="utf-8"))
-    cfg["data"]["primary"].update(
-        provider="csv", symbols=["SYNTH_A", "SYNTH_B"], start="2021-01-01", end=None
-    )
+    _primary(cfg["data"]).update(provider="csv", symbols=["SYNTH_A", "SYNTH_B"], start="2021-01-01", end=None)
     cfg["data"]["cache"]["dir"] = str(workdir / "cache")
     cfg["project"]["output_dir"] = str(workdir / "runs")
     _merge(cfg, {k: v for k, v in FAST_SETTINGS.items() if k != "evaluation"})

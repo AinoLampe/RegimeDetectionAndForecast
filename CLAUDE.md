@@ -8,8 +8,8 @@ persistence, config core and CLI factory; this repository holds only what is fin
 
 - **Part I** (E0–E9) built the whole framework here (`v0.1.0`, `v0.2.0`). **Part II** split the core out
   (E10-T01…T08, done) and extends it in `hsmmkit` (E10-T10 … E17-T04, done there).
-- **Remaining work in this repository:** E10-T09 (this restructuring), E11-T07, E11-T09, E16-T06, E17-T05 (see
-  `spec/STATUS.md`). Everything else belongs to `hsmmkit`: if asked to implement such a ticket, stop and say so.
+- **Remaining work in this repository:** none beyond the owner's release steps for `0.5.0` (E10-T09, E11-T07,
+  E11-T09, E16-T06 done; E17-T05 prepared, see `spec/STATUS.md` and `docs/releases/0.5.0.md`). Everything else belongs to `hsmmkit`: if asked to implement such a ticket, stop and say so.
 
 The ticket overviews stay binding for conventions that still apply (testing, tolerances, DoD); the historical
 Part I tickets are history.

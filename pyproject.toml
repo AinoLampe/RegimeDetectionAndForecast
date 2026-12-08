@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "regimekit"
-version = "0.2.0"
+version = "0.5.0"
 description = "JAX-based Hidden Semi-Markov Model framework for market-regime detection and probabilistic return forecasting."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -116,6 +116,7 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "PT", "RUF", "D", "ANN", "N
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
+"docs/tutorials/*.py" = ["ANN401", "PT018", "E501"]  # a readable script: loosely typed handles, long prose
 "src/regimekit/cli.py" = ["B008"]  # typer's Option()/Argument() defaults require call-in-default
 
 [tool.pytest.ini_options]

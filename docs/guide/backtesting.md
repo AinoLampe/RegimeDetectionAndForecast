@@ -106,7 +106,7 @@ and the equity curve is `exp(cumsum(r))`.
   predictive mean is non-negative, otherwise flat, or short with the same magnitude when `allow_short`.
 
 `run_backtest(cfg, data_loader, seed, hooks=[StrategyHook(...)])` returns the trace in
-`BacktestResult.extras["strategy"]` (`regimekit.strategy_frame(result)`): `fold, time, position`
+`BacktestResult.extras["strategy"]` (`regimekit.strategies.strategy_frame(result)`): `fold, time, position`
 (`position_<m>` for `M > 1`), `return`, `gross` (`position . y`, before costs), `equity`, `turnover`
 (`sum_m |change|`) and `dt`; `time` is the end of the step the position was held over. Where an origin's
 next return is missing no position is recorded. The metrics are evaluated on each fold's slice (equity restarts
