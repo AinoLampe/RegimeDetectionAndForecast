@@ -52,6 +52,7 @@ nav:
       - Configuration reference: guide/config.md
       - Data providers & ToS: guide/providers.md
       - Finance emissions: guide/finance_emissions.md
+      - OU and Merton families: guide/families_finance.md
       - Forecasting: guide/forecasting.md
       - Model bundle: guide/bundle.md
       - Output files: guide/outputs.md

@@ -9,7 +9,7 @@ source kind, the `gbm` emission, the `rollvol_kmeans` init alias and the finance
 from __future__ import annotations
 
 from regimekit import clocks, init, metrics, transforms
-from regimekit.emission import gbm
+from regimekit.emission import gbm, merton, ou
 from regimekit.providers import source
 
-__all__ = ["clocks", "gbm", "init", "metrics", "source", "transforms"]
+__all__ = ["clocks", "gbm", "init", "merton", "metrics", "ou", "source", "transforms"]

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,7 @@ from regimekit.strategies import StrategyHook, make_strategy
 __all__ = ["BUNDLE_SUFFIX", "FinanceProject"]
 
 BUNDLE_SUFFIX = ".rkmodel"
+TAIL_MASS_WARN = 1e-6
 
 
 def _train_end(obs: ObservationSet, backtest: BacktestCfg) -> Any:  # noqa: ANN401  (timestamp or step index)
@@ -231,6 +233,29 @@ class FinanceProject(Project):
         self.last_data = dataset
         log.info("fetch_done", out=str(out_dir) if write else None, rows=int(dataset.times.shape[0]))
         return dataset
+
+    def fit(self, data: PreparedDataset | SequenceBatch | None = None, *, write: bool = False) -> FitResult:
+        """`Project.fit` plus the family diagnostics of the finance emissions (E11-T07).
+
+        A family with `tail_mass` (the `merton` jump count truncated at `K_max`) adds
+        `diagnostics["emission_tail_mass"]` (largest truncated mass over regimes and steps), warns above
+        `1e-6`. (`write=True`: the report file is written by the library before this hook runs and does not
+        carry the entry; see STATUS, Follow-ups.)
+        """
+        result = super().fit(data, write=write)
+        dataset = self.last_data
+        tail_mass = getattr(result.spec.emission, "tail_mass", None)
+        if tail_mass is not None and isinstance(dataset, PreparedDataset):
+            worst = float(np.max(np.asarray(tail_mass(result.params, dataset.dt))))
+            result.diagnostics["emission_tail_mass"] = worst
+            if worst > TAIL_MASS_WARN:
+                warnings.warn(
+                    f"the {result.spec.emission.name} jump count is truncated at K_max with tail mass "
+                    f"{worst:.2e} > {TAIL_MASS_WARN:.0e}: raise params.k_max",
+                    UserWarning,
+                    stacklevel=2,
+                )
+        return result
 
     def save(
         self, fit: FitResult, path: Path | str, data: PreparedDataset | SequenceBatch | None = None
