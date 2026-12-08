@@ -207,3 +207,47 @@ def test_e11_t07_merton_from_config_reads_k_max_as_a_fixed_parameter() -> None:
     ):
         with pytest.raises(ConfigError, match="k_max"):
             MertonFamily.from_config(_cfg("merton", {**base, "k_max": bad}), 2, 1, ())
+
+
+def test_e11_t07_ou_without_own_lag_columns_raises_instead_of_assuming_zero_lags() -> None:
+    """A mis-wired model (no lag covariates) fails loudly with a config path."""
+    y, dt = jnp.zeros((5, 1)), jnp.full(5, 1.0 / 252.0)
+    for z in (None, jnp.zeros((5, 0))):
+        with pytest.raises(ConfigError, match="own-lag"):
+            OUFamily().log_prob(y, dt, _ou_theta(), z)
+
+
+@pytest.mark.parametrize("dt_value", [1e-12, 1e-9, 1.0 / 252.0])
+def test_e11_t07_ou_log_prob_has_finite_gradients_at_tiny_kappa_dt(dt_value: float) -> None:
+    """The series branch keeps the gradient wrt kappa finite (double where)."""
+    lag, y, dt = jnp.full((4, 1), 0.3), jnp.full((4, 1), 0.31), jnp.full(4, dt_value)
+
+    def total(kappa: jax.Array) -> jax.Array:
+        theta = {**_ou_theta(), "emission.kappa": kappa}
+        return OUFamily().log_prob(y, dt, theta, lag).sum()
+
+    for k in (3.0, 3e3):
+        grad = jax.grad(total)(jnp.full((2, 1), k))
+        assert bool(jnp.all(jnp.isfinite(grad)))
+
+
+def test_e11_t07_ou_two_series_density_uses_the_lags_in_series_order() -> None:
+    """M = 2: the density factorizes over series with lag column j feeding series j."""
+    theta = {
+        "emission.m": jnp.asarray([[0.5, 0.1], [-1.0, 0.2]]),
+        "emission.kappa": jnp.asarray([[3.0, 5.0], [20.0, 8.0]]),
+        "emission.sigma": jnp.asarray([[0.4, 0.3], [0.9, 0.6]]),
+    }
+    rng = np.random.default_rng(3)
+    lag, y = rng.normal(size=(6, 2)), rng.normal(size=(6, 2))
+    dt = np.full(6, 1.0 / 52.0)
+    both = np.asarray(OUFamily().log_prob(jnp.asarray(y), jnp.asarray(dt), theta, jnp.asarray(lag)))
+    parts = 0.0
+    for j in range(2):
+        one = {k: v[:, j : j + 1] for k, v in theta.items()}
+        parts = parts + np.asarray(
+            OUFamily().log_prob(
+                jnp.asarray(y[:, j : j + 1]), jnp.asarray(dt), one, jnp.asarray(lag[:, j : j + 1])
+            )
+        )
+    np.testing.assert_allclose(both, parts, rtol=1e-12)

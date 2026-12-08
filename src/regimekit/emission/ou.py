@@ -139,8 +139,14 @@ class OUFamily(BaseEmission):
 
     @staticmethod
     def _lag(z: Array | None, t: int, m: int) -> Array:
-        """`(T, M)` previous values (zeros without covariates)."""
-        return jnp.zeros((t, m)) if z is None else z[:, :m]
+        """`(T, M)` previous values: the first `M` emission-covariate columns (the preparer's own lags)."""
+        if z is None or z.shape[1] < m:
+            raise ConfigError(
+                f"ou needs the {m} own-lag column(s) as emission covariates for {t} steps "
+                f"(got {None if z is None else tuple(z.shape)}); set model.emission.ar: {{p: 1}}",
+                path="model.emission.covariates",
+            )
+        return z[:, :m]
 
     @staticmethod
     def _theta(theta: dict[str, Array]) -> tuple[Array, Array, Array]:
