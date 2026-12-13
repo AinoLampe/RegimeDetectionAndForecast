@@ -122,10 +122,14 @@ def test_e5_t05b_seed_and_device_globals_reach_the_fit(tiny: None, monkeypatch: 
 
 @pytest.mark.slow
 def test_e5_t05b_quick_selftest_at_the_ticket_size_finishes_under_two_minutes() -> None:
-    """AC1: `T=1500`, 2 restarts, 1 seed: exit 0 in < 120 s (the statistical rows are informational)."""
+    """AC1: the library's quick size (`hsmmkit` 0.5: `T=2000`, 2 restarts), 1 seed: exit 0 in < 120 s.
+
+    The size is read from `hsmmkit` (the ticket's original `T=1500` was raised there); the statistical rows
+    are informational.
+    """
     start = time.perf_counter()
     result = _invoke()
     elapsed = time.perf_counter() - start
     assert result.exit_code == 0, result.output
-    assert "T=1500, restarts=2" in result.output
+    assert f"T={selftest_mod.QUICK_T}, restarts={selftest_mod.QUICK_RESTARTS}" in result.output
     assert elapsed < 120.0, f"selftest took {elapsed:.0f} s"
