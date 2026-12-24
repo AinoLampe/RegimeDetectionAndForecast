@@ -20,7 +20,7 @@ dependency.
   cancelled and cannot block the page. The worker ends when the app does.
 - API keys come only from environment variables; the app never asks for, stores or logs them.
 - Saved models are ordinary `.rkmodel` bundles under an app folder (default `~/regimekit`). A model trained on
-  CSV data gets a copy of its files under `data/<name>/`, because a bundle does not record where relative paths
+  CSV data gets a copy of its files under `data/models/<name>/`, because a bundle does not record where relative paths
   pointed.
 
 ## Alternatives

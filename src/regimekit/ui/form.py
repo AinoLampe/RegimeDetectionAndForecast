@@ -646,6 +646,10 @@ _PATHS: tuple[tuple[str, str], ...] = (
     ("data.primary.interval", "interval"),
     ("data.primary.provider", "provider"),
     ("data.provider", "provider"),
+    ("data.symbols", "symbols"),  # the provider adapters name their arguments like this
+    ("data.start", "start"),
+    ("data.end", "end"),
+    ("data.interval", "interval"),
     ("data.primary", "symbols"),
     ("data.csv", "symbols"),
     ("model.n_states", "n_states"),

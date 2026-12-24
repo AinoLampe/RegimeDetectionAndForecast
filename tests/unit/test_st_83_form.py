@@ -241,3 +241,5 @@ def test_st_83_errors_name_provider_fields() -> None:
     """Paths of provider and data errors map to the form."""
     assert forms.field_of("data.provider") == "provider"
     assert forms.field_of("data.primary") == "symbols"
+    for name in ("symbols", "start", "end", "interval"):
+        assert forms.field_of(f"data.{name}") == name

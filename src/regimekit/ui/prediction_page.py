@@ -69,11 +69,14 @@ def _start() -> None:
     horizon, n_sim, end = (st.session_state.get(k) for k in ("p_horizon", "p_n_sim", "p_end"))
     jobs = shell.runner()
     st.session_state.pop("p_saved", None)
+    models = _selected(store.list_models(jobs.workspace))
+    if not models:  # the selection was cleared just before the click
+        return
     try:
         st.session_state["predict_job"] = jobs.start(
             "predict",
             {
-                "models": [str(m.path) for m in _selected(store.list_models(jobs.workspace))],
+                "models": [str(m.path) for m in models],
                 "horizon": None if horizon is None else int(horizon),
                 "n_sim": None if n_sim is None else int(n_sim),
                 "end": None if end is None else end.isoformat(),
