@@ -14,4 +14,15 @@ $ regimekit validate-config config.yaml
 $ regimekit fetch config.yaml && regimekit fit config.yaml
 ```
 
+## The app
+
+Training and prediction without the command line (a local web app, see `docs/guide/ui.md`):
+
+```console
+$ uv add "regimekit[ui,providers]"
+$ regimekit ui
+```
+
+Forecasts are model output, not investment advice.
+
 See `CLAUDE.md` for the working rules of this repository and `docs/` for the finance guide.

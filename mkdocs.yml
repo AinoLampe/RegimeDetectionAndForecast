@@ -50,6 +50,7 @@ nav:
       - Install: guide/install.md
       - What regimekit adds: guide/what_regimekit_adds.md
       - Quickstart: guide/quickstart.md
+      - The app (no command line): guide/ui.md
       - Data contracts: guide/contracts.md
       - Data sources: guide/data_sources.md
       - Preparation: guide/preparation.md
@@ -101,3 +102,4 @@ nav:
       - "0016 Config extension": adr/0016-config-extension.md
       - "0022 Recurrent emissions and the annualization exception": adr/0022-in-scan-emissions.md
       - "0023 Endogenous covariates as emission channels": adr/0023-endogenous-covariates.md
+      - "0029 Local Streamlit app as the extra ui": adr/0029-local-ui-streamlit.md
