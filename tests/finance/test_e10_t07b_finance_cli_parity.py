@@ -22,10 +22,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_e10_t07b_finance_app_is_the_core_commands_plus_fetch() -> None:
-    """AC1/AC2: the finance app has every core command and `fetch`; the core app has no `fetch`."""
+    """AC1/AC2: the finance app has every core command, `fetch` and `ui`; the core app has no `fetch`."""
     core = {c.name for c in core_app_module.app.registered_commands}
     finance = {c.name for c in finance_app.registered_commands}
-    assert finance == core | {"fetch"}
+    assert finance == core | {"fetch", "ui"}  # `ui`: ST-82
     assert "fetch" not in core
     assert finance_app.context.config_cls is FinanceConfig
     assert finance_app.context.project_cls is FinanceProject

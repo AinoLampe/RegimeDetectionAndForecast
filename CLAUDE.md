@@ -8,8 +8,10 @@ persistence, config core and CLI factory; this repository holds only what is fin
 
 - **Part I** (E0–E9) built the whole framework here (`v0.1.0`, `v0.2.0`). **Part II** split the core out
   (E10-T01…T08, done) and extends it in `hsmmkit` (E10-T10 … E17-T04, done there).
-- **Remaining work in this repository:** none beyond the owner's release steps for `0.5.0` (E10-T09, E11-T07,
-  E11-T09, E16-T06 done; E17-T05 prepared, see `spec/STATUS.md` and `docs/releases/0.5.0.md`). Everything else belongs to `hsmmkit`: if asked to implement such a ticket, stop and say so.
+- **Remaining work in this repository:** the owner's release steps for `0.5.0` (E10-T09, E11-T07, E11-T09,
+  E16-T06 done; E17-T05 prepared, see `spec/STATUS.md` and `docs/releases/0.5.0.md`) and tickets from the Jira
+  project `ST` (the first: ST-81, the local app `regimekit.ui`, ADR-0029). `hsmmkit` tickets belong to `hsmmkit`:
+  if asked to implement one, stop and say so.
 
 The ticket overviews stay binding for conventions that still apply (testing, tolerances, DoD); the historical
 Part I tickets are history.
@@ -64,7 +66,7 @@ uv run pytest tests/golden/test_e10_t01_v0_2_0.py -q     # v0.2.0 golden values,
 
 - Package layout (flat since E10-T09; there is **no** `regimekit.finance` shim): `regimekit.{providers, cache,
   clocks, transforms, quality, emission (gbm, msgarch), strategies, metrics, init, persistence, report, views,
-  config, project, cli, errors, presets}`; the components are registered through `hsmmkit.<kind>` entry points
+  config, project, cli, errors, presets, ui}`; the components are registered through `hsmmkit.<kind>` entry points
   declared in `pyproject.toml` (provenance `regimekit`); `regimekit.Project` is `FinanceProject`.
 - `hsmmkit` names apply to `hsmmkit` only. Here: `RegimekitError` (an alias of `hsmmkit.HsmmkitError`),
   `ProviderError(hsmmkit.DataError)` with exit code 5, `REGIMEKIT_TYPECHECK`, `.rkmodel` bundles (`FinanceProject.save`
@@ -74,7 +76,7 @@ uv run pytest tests/golden/test_e10_t01_v0_2_0.py -q     # v0.2.0 golden values,
 - Config: `FinanceConfig` (schema version 2, `SCHEMA_ID = "regimekit"`, automatic v1 → v2 migration) subclasses
   `hsmmkit.config.schema.ProjectConfig`. Each field addition updates the JSON-Schema test and the resolved-dump
   test in the same ticket.
-- ADR numbers: next free number is **0028** (check both repositories). 0014–0016 describe the split and the
+- ADR numbers: next free number is **0030** (0029: local UI) (check both repositories). 0014–0016 describe the split and the
   extension points; 0017–0021 and 0024–0027 live in `hsmmkit`.
 - Index and range conventions: code index `t` (0-based) = math step `t+1`; segments `(start, end, regime)` have
   `end` inclusive, windows/folds/slices `end` exclusive; `phase_of` is 1-based.

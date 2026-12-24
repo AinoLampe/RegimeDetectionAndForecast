@@ -34,6 +34,7 @@ For use without the dev tools: `uv sync` installs only the runtime dependencies.
 | Extra | Adds | Install |
 |---|---|---|
 | `providers` | `yfinance`, `curl_cffi`, `pandas-datareader`, `fredapi` (the network data providers) | `uv sync --extra providers` |
+| `ui` | `streamlit`, `matplotlib` (the [local app](ui.md), `regimekit ui`) | `uv sync --extra ui` |
 | `gpu` | `jax[cuda12]` | `uv sync --extra gpu` (CUDA 12, Linux) |
 
 Bayesian estimation (NUTS, Gibbs) is an `hsmmkit` extra: `uv add "hsmmkit[bayes]"` (the old `regimekit[mcmc]`

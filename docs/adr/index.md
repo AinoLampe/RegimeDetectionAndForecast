@@ -25,3 +25,4 @@ Part II, or raised during implementation) are added by the tickets that need the
 | [0016](0016-config-extension.md) | Registries and config subclassing instead of the `profile` key |
 | [0022](0022-in-scan-emissions.md) | Recurrent emissions (carry) and the annualization exception |
 | [0023](0023-endogenous-covariates.md) | Endogenous covariates as emission channels (proposed) |
+| [0029](0029-local-ui-streamlit.md) | Local Streamlit app as the optional extra `ui` |

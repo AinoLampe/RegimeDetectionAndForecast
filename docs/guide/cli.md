@@ -10,6 +10,7 @@ top, `regimekit` (`regimekit.cli`).
 | `fit`, `decode`, `forecast`, `simulate` | yes (data from `data.source`) | yes |
 | `backtest`, `compare`, `selftest` | yes | yes (strategy hook, strategy metrics) |
 | `fetch` | no | yes (providers through the cache, quality report) |
+| `ui` | no | yes (the [local app](ui.md); needs the extra `ui`) |
 
 Global options: `--out`, `--device`, `--seed`, `--log-level` and `--offline` (the core ignores `--offline`
 unless a source honours it).
