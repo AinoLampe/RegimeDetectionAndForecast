@@ -23,6 +23,10 @@ dependencies = [
 [project.optional-dependencies]
 gpu = ["jax[cuda12]>=0.11"]
 providers = ["yfinance>=1.7", "curl_cffi>=0.15", "pandas-datareader>=0.10", "fredapi>=0.5"]
+ui = [
+    "matplotlib>=3.9",
+    "streamlit>=1.50",
+]
 
 [dependency-groups]
 dev = [
@@ -47,6 +51,7 @@ dev = [
   "towncrier>=26.9.0",
   "python-semantic-release>=10.7.0",
   "xarray>=2026.9.0",
+  "regimekit[ui]",
 ]
 
 [project.scripts]
@@ -141,3 +146,6 @@ commit_message = "chore(release): {version}"
 [tool.semantic_release.branches.main]
 match = "main"
 prerelease = false
+
+[tool.uv.sources]
+regimekit = { workspace = true }

@@ -1,4 +1,4 @@
-"""The finance CLI (E10-T07b): the core commands plus `fetch`, and `ProviderError` → exit code 5."""
+"""The finance CLI (E10-T07b): the core commands plus `fetch` and `ui`, and `ProviderError` → exit code 5."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from hsmmkit.cli.app import CliApp, build_app, exit_on_error, register_exit_code
 from regimekit.config import FinanceConfig
 from regimekit.errors import ProviderError
 from regimekit.project import FinanceProject
+from regimekit.ui.launch import add_ui
 
 register_exit_code(ProviderError, 5)
 
@@ -28,7 +29,7 @@ def add_fetch(app: typer.Typer) -> None:
 
 
 app = build_app(
-    name="regimekit", config_cls=FinanceConfig, project_cls=FinanceProject, extra_commands=[add_fetch]
+    name="regimekit", config_cls=FinanceConfig, project_cls=FinanceProject, extra_commands=[add_fetch, add_ui]
 )
 
 
