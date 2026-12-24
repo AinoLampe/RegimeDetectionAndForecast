@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import os
 import threading
+from typing import Any
 
 import streamlit as st
 
+from regimekit.ui.form import FIELD_LABELS
 from regimekit.ui.jobs import Job, JobRunner
 from regimekit.ui.launch import WORKSPACE_ENV
 from regimekit.ui.workspace import Workspace
@@ -40,6 +42,26 @@ def quit_app() -> None:
 
 
 @st.fragment(run_every=1.0)
+def _running(job: Job) -> None:
+    if job.state != "running":
+        st.rerun()
+    st.info(f"A {job.kind} job is running ({job.elapsed:.0f} s)")
+    if st.button("Cancel job", key="sidebar_cancel"):
+        runner().cancel()
+        st.rerun()
+
+
+def running_job() -> None:
+    """The job of the app, in every browser session (also after a reload of the page)."""
+    job = runner().current
+    if job is None or job.state != "running":
+        return
+    if job.kind != "backtest":  # show its results here when it ends
+        st.session_state.setdefault(f"{job.kind}_job", job)
+    _running(job)
+
+
+@st.fragment(run_every=1.0)
 def progress(job: Job) -> None:
     """Log, elapsed time and Cancel of a running job; reruns the page when it ends."""
     if job.state != "running":
@@ -49,6 +71,17 @@ def progress(job: Job) -> None:
         runner().cancel()
         st.rerun()
     st.code(job.log(30) or "starting ...", language=None)
+
+
+def describe(error: dict[str, Any]) -> str:
+    """The text of a failed job: its type, the form field or setting it concerns, and the message."""
+    label = FIELD_LABELS.get(error.get("field") or "")
+    where = ""
+    if label:
+        where = f" (field **{label}**)"
+    elif error.get("path"):
+        where = f" (setting `{error['path']}`)"
+    return f"{error['type']}{where}: {error['message']}"
 
 
 def show_job(job: Job) -> bool:
@@ -62,8 +95,7 @@ def show_job(job: Job) -> bool:
         return False
     if state == "failed":
         error = job.error()
-        where = f" (setting `{error['path']}`)" if error.get("path") else ""
-        st.error(f"{error['type']}{where}: {error['message']}")
+        st.error(describe(error))
         with st.expander("Log"):
             st.code(job.log(), language=None)
         return False

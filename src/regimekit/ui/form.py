@@ -137,6 +137,33 @@ _DEFAULTS: dict[str, Any] = {
     "target_vol": "0.15",
 }
 
+#: Labels of the fields an error can point to.
+FIELD_LABELS = {
+    **REQUIRED,
+    "provider": "Price source",
+    "interval": "Interval",
+    "end": "End date",
+    "covariates": "Covariates",
+    "sojourn": "Expected regime length",
+    "r": "Negative-binomial shape r",
+    "d_max": "Longest regime",
+    "engine": "Engine",
+    "order": "Transition order",
+    "init": "Starting strategies",
+    "restarts": "Restarts",
+    "max_iter": "Maximum iterations",
+    "quantiles": "Quantiles",
+    "horizon": "Forecast horizon",
+    "n_sim": "Simulated paths",
+    "initial_train": "First training window",
+    "rolling_window": "Rolling window",
+    "backtest_horizons": "Backtest horizons",
+    "strategy": "Trading rule",
+    "flat_regime": "Be flat in regime",
+    "prob_above": "Probability threshold",
+    **{name: label for params in EMISSION_PARAMS.values() for name, label in params.values()},
+}
+
 _BASE_CONFIG: dict[str, Any] = {
     "schema_version": 2,
     "project": {"name": "ui_model", "seed": 42, "output_dir": "runs/ui_model", "log_level": "INFO"},
@@ -442,6 +469,8 @@ def _covariates(parser: _Parser, data: dict[str, Any], model: dict[str, Any]) ->
         if not name or not series:
             parser.fail("covariates", f"{label}: name and series are required")
             continue
+        if row.get("provider") == "csv" and (series.startswith(".") or any(c in series for c in "/\\:")):
+            parser.fail("covariates", f"{label}: {series!r} is not a file name")
         if name in seen:
             parser.fail("covariates", f"{label}: the name {name!r} is used twice")
         seen.add(name)
@@ -589,8 +618,15 @@ def _evaluation(parser: _Parser, evaluation: dict[str, Any]) -> None:
     _set(strategy, "cost_bps", parser.number("cost_bps", minimum=0.0))
     if kind == "regime_long_flat":
         flat = dict(strategy.get("flat_if") or {})
-        flat["regime"] = parser.number("flat_regime", int, minimum=0)
-        _set(flat, "prob_above", parser.number("prob_above", minimum=0.0))
+        regime = parser.number("flat_regime", int, minimum=0)
+        n = values["n_states"]
+        if regime is not None and n and regime >= n:
+            parser.fail("flat_regime", f"regimes are numbered 0 to {n - 1}")
+        flat["regime"] = regime
+        above = parser.number("prob_above", minimum=0.0)
+        if above is not None and above > 1:
+            parser.fail("prob_above", "a probability lies between 0 and 1")
+        _set(flat, "prob_above", above)
         flat["use"] = values["flat_use"]
         strategy["flat_if"] = flat
     else:
@@ -605,6 +641,13 @@ _PATHS: tuple[tuple[str, str], ...] = (
     ("data.source.provider", "provider"),
     ("data.source.interval", "interval"),
     ("data.covariates", "covariates"),
+    ("data.primary.start", "start"),
+    ("data.primary.end", "end"),
+    ("data.primary.interval", "interval"),
+    ("data.primary.provider", "provider"),
+    ("data.provider", "provider"),
+    ("data.primary", "symbols"),
+    ("data.csv", "symbols"),
     ("model.n_states", "n_states"),
     ("model.emission.family", "emission"),
     ("model.emission", "emission"),
@@ -827,6 +870,10 @@ def from_yaml(text: str) -> Form:
         raw = YAML(typ="safe").load(text)
         if not isinstance(raw, dict):
             raise FormError([FieldError("", "the file is not a configuration")])
+        data = raw.get("data")
+        source = data.get("source") if isinstance(data, dict) else None
+        if isinstance(source, dict) and source.get("kind", "provider") != "provider":
+            raise FormError([FieldError("", "the app supports data.source.kind 'provider' only")])
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             config = parse_project_config(migrate(raw, FinanceConfig), FinanceConfig)
@@ -834,6 +881,10 @@ def from_yaml(text: str) -> Form:
         raise FormError([FieldError("", f"cannot read the YAML file: {exc}")]) from exc
     except ConfigError as exc:
         raise FormError([FieldError(field_of(exc.path), str(exc))]) from exc
+    except (TypeError, ValueError, AttributeError, KeyError, HsmmkitError) as exc:
+        if isinstance(exc, FormError):
+            raise
+        raise FormError([FieldError("", f"the file is not a valid configuration: {exc}")]) from exc
     assert isinstance(config, FinanceConfig)
     if config.data.source.kind != "provider":
         raise FormError([FieldError("", "the app supports data.source.kind 'provider' only")])

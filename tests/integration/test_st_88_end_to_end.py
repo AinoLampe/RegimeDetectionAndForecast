@@ -113,7 +113,7 @@ def test_st_86_saved_bundle_loads_and_the_cli_accepts_it(
     bundle = workspace.models / "dax.rkmodel"
     assert FinanceProject.load(bundle).params
     assert (bundle / "backtest" / "report.md").is_file()
-    config = workspace.data / "dax" / "config.yaml"
+    config = workspace.model_data("dax") / "config.yaml"
     result = CliRunner().invoke(cli, ["decode", str(config), "--model", str(bundle)])
     assert result.exit_code == 0, result.output
     [listed] = store.list_models(workspace)
@@ -129,7 +129,7 @@ def test_st_87_predict_select_compare_save_and_download(
     """ST-87: predict select compare save and download."""
     workspace = _copy(trained, tmp_path)
     shutil.copytree(workspace.models / "dax.rkmodel", workspace.models / "dax copy.rkmodel")
-    shutil.copytree(workspace.data / "dax", workspace.data / "dax copy")
+    shutil.copytree(workspace.model_data("dax"), workspace.model_data("dax copy"))
     (workspace.models / "broken.rkmodel").mkdir()
     monkeypatch.setenv(launch.WORKSPACE_ENV, str(workspace.root))
     app = AppTest.from_file(APP, default_timeout=120).run()
@@ -174,7 +174,7 @@ def test_st_87_same_numbers_as_the_forecast_command(
     request = {"kind": "predict", "workspace": str(workspace.root), "models": [str(bundle)]}
     (job / "job.json").write_text(json.dumps(request))
     assert worker.main([str(job)]) == 0
-    config = workspace.data / "dax" / "config.yaml"
+    config = workspace.model_data("dax") / "config.yaml"
     result = CliRunner().invoke(cli, ["forecast", str(config), "--model", str(bundle)])
     assert result.exit_code == 0, result.output
     mine = pd.read_parquet(job / "out" / "dax" / "forecast.parquet")
@@ -217,12 +217,13 @@ def test_st_87_optional_settings_and_new_data(
     result = _run_job(app, "predict_job").results()["models"]["dax"]
     assert result["ok"], result
     assert result["data_date"] <= "2022-06-30"
+    assert any("preparation statistics" in w for w in result["warnings"]), result["warnings"]
 
 
 def test_st_87_a_model_without_its_files_fails_alone(trained: tuple[Path, Any], tmp_path: Path) -> None:
     """ST-87: a model without its files fails alone."""
     workspace = _copy(trained, tmp_path)
-    shutil.rmtree(workspace.data / "dax")
+    shutil.rmtree(workspace.model_data("dax"))
     job = tmp_path / "job"
     job.mkdir()
     request = {
@@ -235,6 +236,29 @@ def test_st_87_a_model_without_its_files_fails_alone(trained: tuple[Path, Any], 
     result = json.loads((job / "results.json").read_text())["models"]["dax"]
     assert not result["ok"]
     assert "not available" in result["error"]["message"]
+
+
+@pytest.mark.parametrize("name", ["uploads", "jobs", "cache", "models"])
+def test_st_86_a_model_name_cannot_replace_an_app_folder(
+    trained: tuple[Path, Any], tmp_path: Path, name: str
+) -> None:
+    """A model called like a folder of the app leaves that folder alone."""
+    workspace = _copy(trained, tmp_path)
+    keep = workspace.data / name / "keep.txt"
+    keep.parent.mkdir(parents=True, exist_ok=True)
+    keep.write_text("x")
+    store.save_model(workspace, trained[1].path, name)
+    assert keep.is_file()
+    assert (workspace.model_data(name) / "IDX.csv").is_file()
+
+
+def test_st_86_the_saved_data_is_the_fitted_data(trained: tuple[Path, Any], tmp_path: Path) -> None:
+    """A later upload of the same file name does not change what is saved with the model."""
+    workspace = _copy(trained, tmp_path)
+    fitted = (trained[1].path / "inputs" / "IDX.csv").read_bytes()
+    (workspace.uploads / "IDX.csv").write_text("time,close\n2020-01-01,1\n2020-01-02,2\n")
+    store.save_model(workspace, trained[1].path, "later")
+    assert (workspace.model_data("later") / "IDX.csv").read_bytes() == fitted
 
 
 def test_st_86_jobs_run_in_process_too(trained: tuple[Path, Any], tmp_path: Path) -> None:

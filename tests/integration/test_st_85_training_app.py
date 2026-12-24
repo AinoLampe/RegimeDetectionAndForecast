@@ -177,3 +177,32 @@ def test_st_85_a_second_job_is_refused_and_cancel_works(at: AppTest, tmp_path: P
     _button(app, label="Cancel").click().run()
     assert job.state == "cancelled"
     assert "Cancelled" in " ".join(w.value for w in app.warning)
+
+
+def test_st_85_loading_yaml_replaces_existing_covariate_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The rows of the imported file win over the rows that were on the page."""
+    monkeypatch.setenv(launch.WORKSPACE_ENV, str(tmp_path))
+    yaml = forms.to_yaml(forms.build_config(small_form()))
+    files: dict[str, Any] = {"yaml_file": io.BytesIO(yaml.encode())}
+    monkeypatch.setattr(st, "file_uploader", lambda label, key, **kwargs: files.get(key))
+    old = {**VIX_ROW, "name": "old", "series": "OLD"}
+    app = _with_form(small_form(covariates=[old]))
+    _button(app, label="Load this file").click().run()
+    app.run()
+    assert [r["series"] for r in app.session_state["form"].values["covariates"]] == ["VIX"]
+    assert app.text_input(key="cov_0_series").value == "VIX"
+
+
+def test_st_85_a_new_session_sees_and_cancels_the_running_job(at: AppTest, tmp_path: Path) -> None:
+    """After a reload the sidebar still shows the job and can stop it."""
+    del at
+    upload_data(Workspace.open(tmp_path))
+    first = _with_form(small_form(restarts=20, max_iter=1000))
+    _button(first, key="train_1").click().run()
+    job = first.session_state["fit_job"]
+    second = AppTest.from_file(APP, default_timeout=120).run()
+    assert second.session_state["fit_job"] is job
+    _button(second, key="sidebar_cancel").click().run()
+    assert job.state == "cancelled"

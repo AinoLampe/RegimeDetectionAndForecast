@@ -204,3 +204,40 @@ def test_st_83_form_modules_do_not_import_streamlit() -> None:
             )
         ]
         assert not [n for n in imported if n.split(".")[0] == "streamlit"], module
+
+
+@pytest.mark.parametrize(
+    ("values", "field"),
+    [
+        ({"flat_regime": 7}, "flat_regime"),
+        ({"prob_above": "3"}, "prob_above"),
+        ({"covariates": [{"name": "x", "provider": "csv", "series": "../x", "use": []}]}, "covariates"),
+    ],
+)
+def test_st_83_values_that_would_fail_later_are_refused(values: dict[str, object], field: str) -> None:
+    """Trading-rule numbers and file names are checked before the fit."""
+    form = _required()
+    form.values.update(values)
+    with pytest.raises(forms.FormError) as caught:
+        forms.build_config(form)
+    assert field in {e.field for e in caught.value.errors}
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("schema_version: 1\ndata: 5", "not a valid configuration|data"),
+        ("schema_version: 1\nestimation: {init: 3}", "not a valid configuration|estimation"),
+        ("schema_version: 2\ndata: {source: {kind: csv}}", "kind 'provider' only"),
+    ],
+)
+def test_st_83_malformed_yaml_gives_a_message(text: str, message: str) -> None:
+    """No file makes the import fail with anything but a `FormError`."""
+    with pytest.raises(forms.FormError, match=message):
+        forms.from_yaml(text)
+
+
+def test_st_83_errors_name_provider_fields() -> None:
+    """Paths of provider and data errors map to the form."""
+    assert forms.field_of("data.provider") == "provider"
+    assert forms.field_of("data.primary") == "symbols"

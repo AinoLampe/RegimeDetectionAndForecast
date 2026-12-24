@@ -27,6 +27,7 @@ def main() -> None:
         for name in API_KEYS:
             st.caption(f"{name}: {'set' if os.environ.get(name) else 'not set'}")
         st.button("Quit", on_click=shell.quit_app)
+        shell.running_job()
         st.caption("Forecasts are model output, not investment advice.")
     if mode == "Training":
         training_page.render()

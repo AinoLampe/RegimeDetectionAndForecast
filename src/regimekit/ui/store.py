@@ -42,8 +42,18 @@ class CsvInfo:
     last: str
 
 
-def store_csv(workspace: Workspace, name: str, content: bytes, *, series: bool, adjusted: bool) -> CsvInfo:
-    """Check an uploaded file and keep it as `data/uploads/<name>.csv` in the layout of the `csv` provider.
+def store_csv(
+    workspace: Workspace,
+    name: str,
+    content: bytes,
+    *,
+    series: bool,
+    adjusted: bool,
+    folder: Path | None = None,
+) -> CsvInfo:
+    """Check an uploaded file and keep it as `<folder>/<name>.csv` in the layout of the `csv` provider.
+
+    `folder` is `data/uploads` when not given.
 
     Price files need `time,close` (`time,adj_close` too when adjusted), series files `time,value`.
 
@@ -67,8 +77,9 @@ def store_csv(workspace: Workspace, name: str, content: bytes, *, series: bool, 
         times = loaded.times
         if times is None or len(times) < 2:
             raise ValueError("the file needs at least two rows with a date in the column 'time'")
-        workspace.uploads.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(candidate, workspace.uploads / f"{name}.csv")
+        folder = workspace.uploads if folder is None else folder
+        folder.mkdir(parents=True, exist_ok=True)
+        candidate.replace(folder / f"{name}.csv")  # atomic: a reader never sees half a file
     return CsvInfo(name, len(times), str(times[0])[:10], str(times[-1])[:10])
 
 
@@ -172,7 +183,7 @@ def save_model(
 ) -> Path:
     """Write the model of a finished fit job to `models/<name>.rkmodel` through `FinanceProject.save`.
 
-    The CSV files of a model that reads local data are copied to `data/<name>/` (with its `config.yaml`,
+    The CSV files of a model that reads local data are copied to `data/models/<name>/` (with `config.yaml`,
     for the command line), because a bundle does not record where relative paths pointed.
 
     Raises:
@@ -206,12 +217,13 @@ def save_model(
                     shutil.copyfile(file, draft / BACKTEST_DIR / file.name)
         files = csv_names(config)
         if files:
-            data_draft = workspace.data / f".{uuid.uuid4().hex[:8]}"
+            data_folder = workspace.model_data(name)
+            data_draft = data_folder.with_name(f".{uuid.uuid4().hex[:8]}")
             data_draft.mkdir(parents=True)
             for stem in files:
                 shutil.copyfile(config_dir / f"{stem}.csv", data_draft / f"{stem}.csv")
             (data_draft / "config.yaml").write_text(to_yaml(config), encoding="utf-8")
-            _replace_dir(data_draft, workspace.data / name)
+            _replace_dir(data_draft, data_folder)
         _replace_dir(draft, target)
     finally:
         shutil.rmtree(draft, ignore_errors=True)

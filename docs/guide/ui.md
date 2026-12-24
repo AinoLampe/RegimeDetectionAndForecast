@@ -34,7 +34,7 @@ The default is `regimekit` in your home directory (`--workspace` changes it):
 | Folder | Content |
 |---|---|
 | `models/` | saved models, one `<name>.rkmodel` folder each; the command line can use them |
-| `data/` | uploaded CSV files, the provider cache, the files of models trained on CSV data, job logs |
+| `data/` | uploaded CSV files, the provider cache, the files of models trained on CSV data (`data/models/<name>/`), job logs |
 | `predictions/` | predictions you chose to save |
 
 ## API keys
@@ -61,7 +61,8 @@ Training Mode has two pages. Fields marked `*` are required; everything else has
    and trading-rule settings.
 
 **Train model** (at the bottom of both pages) checks the entries and starts the fit in a separate process. You
-see the log and the elapsed time, and can cancel. Only one job runs at a time.
+see the log and the elapsed time, and can cancel. Only one job runs at a time; the sidebar shows it, with a
+*Cancel job* button, also after you reload the page.
 
 The results are computed on the training data (in sample): log-likelihood, AIC, BIC, ICL, convergence,
 regimes, transition probabilities, parameters, data quality and charts. **Run backtest** refits the model
@@ -96,7 +97,8 @@ else has to be entered: each model reads the latest data for its own tickers and
 regime and simulates the forecast with the settings it was saved with.
 
 *Optional settings* override the horizon, the number of simulated paths and the last date of the data, and take
-newer CSV files for models trained on CSV data.
+newer CSV files for models trained on CSV data (a file replaces the one of the same name for every selected
+model that reads it).
 
 For each model you get the current regime and its probability, the regime probabilities over the horizon and
 the quantiles of the cumulative log-return; with several models also a comparison table. A model that fails is
@@ -109,7 +111,7 @@ and CSV) or **Download (zip)**.
 With the same data and seed the numbers are those of `regimekit forecast`:
 
 ```bash
-regimekit forecast <app folder>/data/<name>/config.yaml --model <app folder>/models/<name>.rkmodel
+regimekit forecast <app folder>/data/models/<name>/config.yaml --model <app folder>/models/<name>.rkmodel
 ```
 
 (for a model trained on CSV data; a bundle's `config.resolved.yaml` works for provider data).

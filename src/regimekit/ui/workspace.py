@@ -45,6 +45,10 @@ class Workspace:
         """Data files: CSV uploads, the provider cache and job folders."""
         return self.root / "data"
 
+    def model_data(self, name: str) -> Path:
+        """`data/models/<name>`: the files of a saved model that reads local data."""
+        return self.data / "models" / name
+
     @property
     def predictions(self) -> Path:
         """Saved predictions."""

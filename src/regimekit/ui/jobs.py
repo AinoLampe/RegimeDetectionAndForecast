@@ -57,6 +57,7 @@ class Job:
     started: float
     finished: float | None = None
     cancelled: bool = False
+    _final: State | None = None
 
     @property
     def state(self) -> State:
@@ -67,7 +68,9 @@ class Job:
             return "running"
         if self.finished is None:
             self.finished = time.monotonic()
-        return "done" if self.status().get("state") == "done" else "failed"
+        if self._final is None:
+            self._final = "done" if self.status().get("state") == "done" else "failed"
+        return self._final
 
     @property
     def elapsed(self) -> float:
@@ -112,6 +115,28 @@ class Job:
         return loaded
 
 
+def _snapshot_inputs(job: Path, body: dict[str, Any], config: Any) -> None:  # noqa: ANN401
+    """Give the job its own copy of the local files it reads, so that a later upload cannot change them."""
+    if config is not None and "config_dir" in body:
+        primary = config.data.primary
+        names = list(primary.symbols) if primary.provider == "csv" else []
+        names += [c.series for c in config.data.covariates if c.provider == "csv"]
+        inputs = job / "inputs"
+        inputs.mkdir()
+        for name in names:
+            source = Path(body["config_dir"]) / f"{name}.csv"
+            if source.is_file():
+                shutil.copyfile(source, inputs / f"{name}.csv")
+        body["config_dir"] = str(inputs)
+    if body.get("new_files"):
+        folder = job / "new"
+        folder.mkdir()
+        copies = {}
+        for name, source in body["new_files"].items():
+            copies[name] = str(shutil.copyfile(source, folder / f"{name}.csv"))
+        body["new_files"] = copies
+
+
 class JobRunner:
     """Starts one heavy job at a time in a workspace."""
 
@@ -148,6 +173,7 @@ class JobRunner:
             path = self.workspace.jobs / job_id
             path.mkdir(parents=True)
             body = {"kind": kind, "workspace": str(self.workspace.root), **payload}
+            _snapshot_inputs(path, body, config)
             (path / "job.json").write_text(json.dumps(body), encoding="utf-8")
             if config is not None:
                 (path / "config.yaml").write_text(to_yaml(config), encoding="utf-8")

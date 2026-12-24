@@ -69,7 +69,7 @@ def _start_backtest(fit_job: Job) -> None:
     try:
         config = load_config(fit_job.path / "config.yaml", FinanceConfig)
         st.session_state["backtest_job"] = jobs.start(
-            "backtest", {"config_dir": str(jobs.workspace.uploads)}, config=config
+            "backtest", {"config_dir": str(fit_job.path / "inputs")}, config=config
         )
         st.session_state.pop("busy", None)
     except (BusyError, HsmmkitError) as exc:

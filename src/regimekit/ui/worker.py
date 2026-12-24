@@ -267,7 +267,7 @@ def _data_dir(request: dict[str, Any], bundle: Path, name: str, config: Any) -> 
     from regimekit.ui.workspace import Workspace
 
     workspace = Workspace(Path(request["workspace"]))
-    stored = workspace.data / name
+    stored = workspace.model_data(name)
     if not csv_names(config):
         return bundle.parent
     uploads = dict(request.get("new_files") or {})

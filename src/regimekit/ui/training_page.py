@@ -59,9 +59,11 @@ def load_yaml(text: str) -> None:
     except forms.FormError as exc:
         st.session_state["yaml_errors"] = [e.message for e in exc.errors]
         return
-    st.session_state.pop("yaml_errors", None)
+    for key in ("yaml_errors", "errors", "busy"):
+        st.session_state.pop(key, None)
     st.session_state["submitted"] = False
     _reset_widgets()
+    _reset_covariate_widgets()
 
 
 def _sync() -> None:
@@ -469,8 +471,6 @@ def _yaml_tools() -> None:
 
 def render() -> None:
     """Draw Training Mode."""
-    if "yaml_to_load" in st.session_state:
-        load_yaml(st.session_state.pop("yaml_to_load"))
     _sync()
     if st.session_state.get("submitted"):  # keep the messages in step with the entries
         st.session_state["errors"] = validate(shell.runner().workspace)[1]

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
+import io
 from typing import Any
 
 import pandas as pd
@@ -12,32 +14,27 @@ from regimekit.ui import shell, store
 from regimekit.ui.jobs import BusyError, Job
 
 
-def _settings() -> dict[str, Any]:
+def _settings() -> None:
     st.caption("Nothing has to be entered: each model uses the data and settings it was saved with.")
     with st.expander("Optional settings"):
         a, b, c = st.columns(3)
-        horizon = a.number_input(
+        a.number_input(
             "Forecast horizon (steps)", min_value=1, step=1, value=None, placeholder="as saved",
             key="p_horizon",
         )  # fmt: skip
-        n_sim = b.number_input(
+        b.number_input(
             "Simulated paths", min_value=1, step=100, value=None, placeholder="as saved", key="p_n_sim"
         )
-        end = c.date_input(
+        c.date_input(
             "Data up to", value=None, min_value=dt.date(1900, 1, 1), format="YYYY-MM-DD", key="p_end"
         )
-        new_files = _new_files()
-    return {
-        "horizon": None if horizon is None else int(horizon),
-        "n_sim": None if n_sim is None else int(n_sim),
-        "end": None if end is None else end.isoformat(),
-        "new_files": new_files,
-    }
+        st.session_state["p_new"] = _new_files()
 
 
 def _new_files() -> dict[str, str]:
     """Newer CSV files for models that read local data (`{file name: path}`)."""
     workspace = shell.runner().workspace
+    folder = workspace.data / "predict_uploads"
     files = st.file_uploader(
         "Newer CSV files (only for models trained on CSV data)", type=["csv"],
         accept_multiple_files=True, key="p_files",
@@ -45,30 +42,50 @@ def _new_files() -> dict[str, str]:
     stored: dict[str, str] = {}
     for file in files or []:
         name = file.name.removesuffix(".csv")
-        header = file.getvalue().split(b"\n", 1)[0].decode("utf-8", errors="replace")
-        columns = [c.strip() for c in header.split(",")]
+        text = file.getvalue().decode("utf-8-sig", errors="replace")
+        columns = [c.strip() for c in next(csv.reader(io.StringIO(text)), [])]
         try:
             store.store_csv(
-                workspace, name, file.getvalue(), series="value" in columns, adjusted="adj_close" in columns
+                workspace,
+                name,
+                file.getvalue(),
+                series="value" in columns,
+                adjusted="adj_close" in columns,
+                folder=folder,
             )
-            stored[name] = str(workspace.uploads / f"{name}.csv")
+            stored[name] = str(folder / f"{name}.csv")
         except ValueError as exc:
             st.error(f"{file.name}: {exc}")
     return stored
 
 
-def _start(models: list[store.SavedModel], settings: dict[str, Any]) -> None:
+def _selected(models: list[store.SavedModel]) -> list[store.SavedModel]:
+    chosen = st.session_state.get("p_models", [])
+    return [m for m in models if st.session_state.get("p_all") or m.name in chosen]
+
+
+def _start() -> None:
+    """Start the inference with the entries as they are now (not as they were when the page was drawn)."""
+    horizon, n_sim, end = (st.session_state.get(k) for k in ("p_horizon", "p_n_sim", "p_end"))
+    jobs = shell.runner()
     st.session_state.pop("p_saved", None)
     try:
-        st.session_state["predict_job"] = shell.runner().start(
-            "predict", {"models": [str(m.path) for m in models], **settings}
+        st.session_state["predict_job"] = jobs.start(
+            "predict",
+            {
+                "models": [str(m.path) for m in _selected(store.list_models(jobs.workspace))],
+                "horizon": None if horizon is None else int(horizon),
+                "n_sim": None if n_sim is None else int(n_sim),
+                "end": None if end is None else end.isoformat(),
+                "new_files": st.session_state.get("p_new", {}),
+            },
         )
         st.session_state.pop("p_busy", None)
     except BusyError as exc:
         st.session_state["p_busy"] = str(exc)
 
 
-def _selection(settings: dict[str, Any]) -> None:
+def _selection() -> None:
     models = store.list_models(shell.runner().workspace)
     if not models:
         st.info("No saved models yet. Train a model and save it first.")
@@ -93,11 +110,8 @@ def _selection(settings: dict[str, Any]) -> None:
         width="stretch",
     )
     everything = st.checkbox("All models", key="p_all")
-    chosen = st.multiselect("Models to use", [m.name for m in models], key="p_models", disabled=everything)
-    selected = [m for m in models if everything or m.name in chosen]
-    st.button(
-        "Start inference", type="primary", disabled=not selected, on_click=_start, args=(selected, settings)
-    )
+    st.multiselect("Models to use", [m.name for m in models], key="p_models", disabled=everything)
+    st.button("Start inference", type="primary", disabled=not _selected(models), on_click=_start)
     if "p_busy" in st.session_state:
         st.warning(st.session_state["p_busy"])
 
@@ -128,7 +142,7 @@ def _one(job: Job, name: str, result: dict[str, Any]) -> None:
     st.subheader(name)
     if not result["ok"]:
         error = result["error"]
-        st.error(f"{error['type']}: {error['message']}")
+        st.error(shell.describe(error))
         return
     a, b, c = st.columns(3)
     a.metric("Current regime", f"regime {result['current_regime']}")
@@ -183,11 +197,11 @@ def _results(job: Job) -> None:
 def render() -> None:
     """Draw Prediction Mode."""
     st.header("Prediction")
-    settings = _settings()
+    _settings()
     if st.button("Get predictions", type="primary"):
         st.session_state["p_list"] = True
     if st.session_state.get("p_list"):
-        _selection(settings)
+        _selection()
     job = st.session_state.get("predict_job")
     if job is not None:
         st.divider()
